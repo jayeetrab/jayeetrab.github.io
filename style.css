@@ -858,13 +858,8 @@ dialog::backdrop { background: rgba(4,7,12,.32); -webkit-backdrop-filter: none; 
 .rail-sound[aria-pressed="true"] .vol-a2 { animation-delay: .25s; }
 .rail-sound[aria-pressed="true"] .vol-a3 { animation-delay: .5s; }
 @keyframes vol-breathe { 50% { opacity: .35; } }
-.rail-sound.is-beckon { color: #fff; }
-.rail-sound.is-beckon .vol-x { opacity: 0; }
-.rail-sound.is-beckon .vol-a { animation: vol-up 2.4s ease-in-out infinite; }
-.rail-sound.is-beckon .vol-a2 { animation-delay: .25s; }
-.rail-sound.is-beckon .vol-a3 { animation-delay: .5s; }
 @keyframes vol-up { 0%, 8% { opacity: 0; } 28%, 72% { opacity: 1; } 100% { opacity: 0; } }
-.rail-sound.is-beckon::after { content: ""; position: absolute; right: .25rem; top: 50%; width: 2.1rem; height: 2.1rem; margin-top: -1.05rem; border-radius: 50%; border: 1.5px solid rgba(255,214,181,.8); animation: ring-out 2.4s ease-out infinite; pointer-events: none; }
+.rail-sound.is-beckon::after { content: ""; position: absolute; right: .25rem; top: 50%; width: 2.1rem; height: 2.1rem; margin-top: -1.05rem; border-radius: 50%; border: 1.5px solid rgba(255,92,92,.85); animation: ring-out 2.4s ease-out infinite; pointer-events: none; }
 @keyframes ring-out { 0% { opacity: .9; transform: scale(.8); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
 
 /* The handwritten note */
@@ -981,8 +976,7 @@ html.is-deep #world { filter: blur(22px) saturate(1.15) brightness(.6); transfor
   .idle-hint { bottom: auto; top: 42%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .is-ready .gate-word, .is-ready .gw-fill, .gate-cue i, .sn-vol i, .idle-mouse i, .rail-sound.is-beckon .vol-a, .rail-sound.is-beckon::after, .idle-hint.is-on .idle-t { animation: none !important; }
-  .rail-sound.is-beckon .vol-a { opacity: 1; }
+  .is-ready .gate-word, .is-ready .gw-fill, .gate-cue i, .sn-vol i, .idle-mouse i, .rail-sound.is-beckon::after, .idle-hint.is-on .idle-t { animation: none !important; }
   .sn-arrow path { stroke-dashoffset: 0; }
 }
 .js.is-loading:not(.entered) :is(.look, .guide-dock, .lift, .idle-hint, .sound-note) { opacity: 0 !important; pointer-events: none; }
@@ -996,3 +990,6 @@ html.is-deep #world { filter: blur(22px) saturate(1.15) brightness(.6); transfor
 }
 /* While the idle hint shows, the map controls step aside for it; any input brings them back */
 html.is-idle .look { opacity: 0; pointer-events: none; }
+/* Sound off reads as off: a red muted speaker (with a red pulse while the note asks). On: white, waves breathing. */
+.rail-sound[aria-pressed="false"] .vol { color: #FF5C5C; }
+.rail-sound[aria-pressed="false"] .vol-x { opacity: 1; }
