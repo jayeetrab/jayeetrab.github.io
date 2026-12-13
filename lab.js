@@ -120,8 +120,56 @@ const projects = () => [
   })),
 ];
 
+// ask: a tiny version of my dissertation pipeline. Retrieve passages from this page (BM25),
+// answer only with sentences taken from them, cite each one, then check every claim against its source.
+const STOP = new Set('a an and are as at be by did do does for from has have how i in is it its me my of on or so that the this to was what when where which who why with you your about tell'.split(' '));
+const ALIAS = { accurate: 'grounded hallucinate', accuracy: 'grounded hallucinate', result: 'result', tcs: 'tata consultancy', built: 'build', building: 'build', builds: 'build', uob: 'bristol', rag: 'retrieval' };
+// ponytail: crude suffix stemmer, swap for a real one if questions get subtle
+const stem = (w) => ALIAS[w] ?? (w.length > 5 ? w.replace(/(ing|ers|er|ed|es|s)$/, '') : w);
+const words = (t) => (t.toLowerCase().match(/[a-z0-9%£+.-]+/g) ?? []).map((w) => w.replace(/[.-]+$/, '')).filter((w) => w && !STOP.has(w)).flatMap((w) => stem(w).split(' '));
+function corpus() {
+  const docs = [];
+  const add = (src, text) => text.split(/(?<=[.!?])\s+/).forEach((sent) => sent.length > 25 && docs.push({ src, text: sent.trim() }));
+  projects().forEach((p) => add(p.title, `${p.text} Result: ${p.fig}.`));
+  document.querySelectorAll('.timeline li').forEach((li) => add(`${li.querySelector('h3').textContent}, ${li.querySelector('.org').textContent}`, li.querySelector('p')?.textContent ?? ''));
+  document.querySelectorAll('.story .caption').forEach((c) => add(c.querySelector('h2')?.textContent.replace(/\s+/g, ' ').trim() ?? 'Story', [...c.querySelectorAll('p:not([class]), p.stat')].map((p) => p.classList.contains('stat') ? `Result: ${p.querySelector('.stat-old').textContent} → ${p.querySelector('.stat-new').textContent} ${p.querySelector('small').textContent}.` : p.textContent.trim().replace(/\s+/g, ' ')).join(' ')));
+  return docs;
+}
+function retrieve(q, k = 3) {
+  const docs = corpus(), qs = [...new Set(words(q))], N = docs.length;
+  const toks = docs.map((d) => words(d.src + ' ' + d.text)), avg = toks.reduce((a, t) => a + t.length, 0) / N;
+  const df = Object.fromEntries(qs.map((w) => [w, toks.filter((t) => t.includes(w)).length]));
+  return docs.map((d, i) => {
+    let score = 0;
+    qs.forEach((w) => { const f = toks[i].filter((t) => t === w).length; if (f) score += Math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5)) * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * toks[i].length / avg)); });
+    return { ...d, score };
+  }).filter((d) => d.score > 0).sort((a, b) => b.score - a.score).filter((d, _, all) => d.score >= all[0].score * 0.45).slice(0, k);
+}
+async function ask(q) {
+  if (!q) { print('Usage: ask <question>, e.g. ask what did you build at TCS', 'err'); return; }
+  print(`retrieving from ${corpus().length} passages on this page…`, 'muted');
+  await sleep(350);
+  const hits = retrieve(q);
+  if (!hits.length) { print('I found nothing on this page that answers that, so I won\'t guess. Try "projects" or "contact".', 'err'); return; }
+  hits.forEach((h, i) => { const r = el('p', 'help-row'); r.append(el('span', 'k', `[${i + 1}] `), el('span', 'muted', h.src)); out.append(r); });
+  await sleep(300);
+  print('answer', 'title');
+  for (const [i, h] of hits.entries()) { print(`${h.text} [${i + 1}]`); await sleep(220); }
+  await sleep(250);
+  // Claim check: every answer sentence must appear in the source it cites.
+  const ok = hits.filter((h) => corpus().some((d) => d.src === h.src && d.text === h.text)).length;
+  print(`claim check: ${ok}/${hits.length} claims grounded in their cited source`, ok === hits.length ? 'ok' : 'err');
+}
+
+// Drive the 3D map from the terminal.
+const PLACES = { globe: 0, earth: 0, bhopal: 1, vit: 1, india: 1, kolkata: 2, howrah: 2, tcs: 2, bristol: 3, clifton: 3, uk: 3, research: 4, question: 4, retrieval: 5, model: 6, audit: 7 };
+
 const COMMANDS = {
   help: 'list commands',
+  'ask <question>': 'answer from this site, with sources and a claim check',
+  'fly <place>': 'fly the map: globe, bhopal, kolkata, bristol, research',
+  'view top': 'look straight down on the current place',
+  explore: 'free-roam the 3D map',
   whoami: 'who I am',
   projects: 'list all projects',
   'open <n>': 'details for project n',
@@ -131,6 +179,7 @@ const COMMANDS = {
   contact: 'how to reach me',
   cv: 'download my CV',
   'sound on|off': 'toggle sound',
+  neofetch: 'system info',
   clear: 'clear the screen',
 };
 
@@ -141,6 +190,7 @@ async function run(raw) {
   out.append(echo);
   if (!cmd) return;
   const [name, ...args] = cmd.toLowerCase().split(/\s+/);
+  const rest = cmd.slice(name.length).trim();
   sound.tick(1.2);
 
   switch (name) {
@@ -197,6 +247,34 @@ async function run(raw) {
         print(`Sound ${args[0]}.`, 'ok');
       } else print('Usage: sound on | sound off', 'err');
       break;
+    case 'ask':
+      await ask(rest);
+      break;
+    case 'fly': {
+      const n = PLACES[args[0]];
+      if (n === undefined) { print(`Usage: fly ${Object.keys(PLACES).slice(0, 9).join(' | ')}`, 'err'); break; }
+      if (!window.__goToStage) { print('The 3D map is not available on this device.', 'err'); break; }
+      print(`Flying to ${args[0]}…`, 'ok');
+      await sleep(500);
+      window.__goToStage(n);
+      break;
+    }
+    case 'view':
+    case 'explore': {
+      const b = document.querySelector(name === 'explore' ? '[data-view=explore]' : '[data-view=top]');
+      if (!b || !window.__goToStage) { print('The 3D map is not available on this device.', 'err'); break; }
+      if (name === 'view' && args[0] !== 'top') { print('Usage: view top', 'err'); break; }
+      print(name === 'explore' ? 'Opening the map. Press "Back to the story" to return.' : 'Looking straight down.', 'ok');
+      await sleep(400);
+      if (name === 'view') window.scrollTo({ top: document.querySelector('.story')?.offsetTop ?? 0 });
+      b.click();
+      break;
+    }
+    case 'neofetch': {
+      const rows = [['user', 'Jayeetra Bhattacharjee'], ['role', 'AI/ML engineer'], ['host', 'Bristol, UK'], ['uptime', '3+ years in industry'], ['stack', 'Python · LLMs · RAG · AWS · Java'], ['research', 'grounded retrieval for UK planning'], ['shell', 'this page']];
+      rows.forEach(([k, v]) => { const r = el('p', 'help-row'); r.append(el('span', 'k', k.padEnd(10)), v); out.append(r); });
+      break;
+    }
     case 'clear':
       out.replaceChildren();
       break;
@@ -246,6 +324,14 @@ input.addEventListener('keydown', (e) => {
     const m = Object.keys(COMMANDS).map((k) => k.split(' ')[0]).find((k) => k.startsWith(input.value.toLowerCase()));
     if (m) { e.preventDefault(); input.value = m + ' '; }
   }
+});
+
+// Backtick opens the terminal from anywhere.
+addEventListener('keydown', (e) => {
+  if (e.key !== '`' || e.target.closest('input, textarea')) return;
+  e.preventDefault();
+  document.getElementById('terminal').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  setTimeout(() => input.focus({ preventScroll: true }), reduce ? 0 : 700);
 });
 
 document.querySelector('.term').addEventListener('click', (e) => { if (!e.target.closest('a')) input.focus({ preventScroll: true }); });

@@ -2,6 +2,6 @@
   "name": "portfolio",
   "private": true,
   "scripts": {
-    "build": "rm -rf dist && mkdir dist && cp -R index.html style.css script.js lab.js audio.js data.js assets dist/"
+    "build": "rm -rf dist && mkdir dist && cp -R index.html style.css script.js world.js lab.js audio.js data.js assets dist/"
   }
 }
