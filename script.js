@@ -401,15 +401,19 @@ function setSound(on) {
   toggle.setAttribute('aria-pressed', String(on));
   toggle.querySelector('.sound-state').textContent = on ? 'Sound on' : 'Sound off';
 }
-toggle.addEventListener('click', () => { sound.start(); setSound(!sound.on); if (sound.on) { sound.bloom?.(); hideNote('Ahh, much better.'); } });
+toggle.addEventListener('click', () => {
+  sound.start(); setSound(!sound.on);
+  if (sound.on) { sound.bloom?.(); quip('Ahh, much better.'); }
+  else quip('Oh. You sure?', 'Fine, enjoy the quiet. I’ll be right here if you miss it.');
+});
 
 /* The note on the landing page: a handwritten nudge to turn the sound on, with an arrow to the button. */
 const note = $('.sound-note');
 let noteState = 0;          // 0 not shown yet, 1 showing, 2 done
 function placeNote() {
-  const r = toggle.getBoundingClientRect();
-  if (innerWidth < 760) { note.style.top = `${r.bottom - 8}px`; note.style.right = `${innerWidth - r.left - r.width * 0.4}px`; }   // arrow tip under the speaker; the text keeps clear of the map search button
-  else { note.style.top = `${r.top + r.height / 2 - 6}px`; note.style.right = `${innerWidth - r.left + 4}px`; }
+  const r = toggle.getBoundingClientRect(), W = document.documentElement.clientWidth;   // fixed "right" is measured from inside the scrollbar
+  if (innerWidth < 760) { note.style.top = `${r.bottom - 8}px`; note.style.right = `${W - r.left - r.width * 0.4}px`; }   // arrow tip under the speaker; the text keeps clear of the map search button
+  else { const v = toggle.querySelector('.vol').getBoundingClientRect(), rem = parseFloat(getComputedStyle(root).fontSize); note.style.top = `${r.top + r.height / 2 - 6}px`; note.style.right = `${W - (r.right - v.width - 0.7 * rem) + 2}px`; }   // just short of the speaker as it sits in the closed rail (the button's right edge doesn't move when the rail opens)
 }
 function showNote() {
   if (noteState || sound.on || state.target > 0.5) return;
@@ -417,16 +421,27 @@ function showNote() {
   requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('is-on')));
   toggle.classList.add('is-beckon');
 }
-function hideNote(thanks) {
+let noteT;
+function hideNote() {
   if (noteState !== 1) return;
   noteState = 2; toggle.classList.remove('is-beckon');
-  if (thanks) { note.querySelector('.sn-1').textContent = thanks; note.querySelector('.sn-2').textContent = ''; note.classList.add('is-thanks'); }
-  setTimeout(() => note.classList.remove('is-on'), thanks ? 1800 : 0);
-  setTimeout(() => { note.hidden = true; }, thanks ? 2500 : 700);
+  note.classList.remove('is-on');
+  clearTimeout(noteT); noteT = setTimeout(() => { note.hidden = true; }, 700);
 }
-addEventListener('resize', () => { if (noteState === 1) placeNote(); });
+// A short handwritten reply beside the button whenever the sound is switched (no arrow; it fades by itself)
+function quip(a, b = '') {
+  noteState = 2; toggle.classList.remove('is-beckon');
+  note.querySelector('.sn-1').textContent = a; note.querySelector('.sn-2').textContent = b;
+  note.classList.add('is-thanks'); note.classList.remove('is-on');
+  placeNote(); note.hidden = false;
+  clearTimeout(noteT);
+  requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('is-on')));
+  noteT = setTimeout(() => { note.classList.remove('is-on'); noteT = setTimeout(() => { note.hidden = true; }, 700); }, b ? 3400 : 2200);
+}
+addEventListener('resize', () => { if (!note.hidden) placeNote(); });
 
 const go = $('.gate-go');
+if (matchMedia('(hover: none)').matches) go.querySelectorAll('.gw-ghost, .gw-fill, .sr-only').forEach((el) => { el.textContent = 'Swipe up to begin'; });   // touch screens
 let ready = false;
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 // A slow network never locks anyone out: after 45 s the loader stops visiting places and lets you in.

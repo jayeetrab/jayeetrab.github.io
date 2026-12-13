@@ -993,3 +993,38 @@ html.is-idle .look { opacity: 0; pointer-events: none; }
 /* Sound off reads as off: a red muted speaker (with a red pulse while the note asks). On: white, waves breathing. */
 .rail-sound[aria-pressed="false"] .vol { color: #FF5C5C; }
 .rail-sound[aria-pressed="false"] .vol-x { opacity: 1; }
+/* Replies after a click sit level with the button: no arrow, no slider */
+.is-thanks .sn-vol, .is-thanks .sn-arrow { display: none; }
+.is-thanks .sn-text { margin: -.5rem 2.1rem 0 0; transition-delay: 0s; }
+@media (max-width: 759px) { .is-thanks .sn-text { margin: .9rem 2.9rem 0 0; } }
+@media (min-width: 760px) and (max-width: 1280px) { .sn-1 { font-size: 1.6rem; } .is-thanks .sn-1 { font-size: 1.8rem; } .sn-2 { font-size: 1.2rem; max-width: 13rem; } }
+
+/* =========================================================
+   Phones only (max-width 759px): nothing below changes the desktop layout
+   ========================================================= */
+@media (max-width: 759px) {
+  /* Story cards: a compact sheet in the lower half, so the 3D scene (framed in the top half) stays visible */
+  .js .step .caption, .js .step-right .caption { bottom: 5.4rem; max-height: 47svh; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.1rem 1.1rem; }
+  .step-no { font-size: .75rem; margin-bottom: .5rem; }
+  .caption h2, .floor .caption h2 { font-size: clamp(1.55rem, 7.2vw, 1.9rem); line-height: 1.02; margin-bottom: .55rem; }
+  .caption p { font-size: .9375rem; line-height: 1.45; margin-bottom: .55rem; }
+  .org-badge { margin-bottom: .6rem !important; font-size: .9375rem; }
+  .org-badge small { font-size: .75rem; }
+  .org-badge img, .org-badge .tcs-logo { width: 2rem !important; height: 2rem !important; }
+  .stat { margin: .4rem 0 .5rem; }
+  .stat-old, .stat-new { font-size: 1.9rem; }
+  .caption .facts { margin: .2rem 0 .6rem; }
+  .caption .facts li { font-size: .875rem; }
+  .caption .footnote { display: none; }
+  .cue-next { padding: .65rem .85rem .65rem 1rem; font-size: .9375rem; }
+  .js .step .caption, .js .step-right .caption { max-height: 52svh; }
+  /* Idle hint: in the bottom strip, where the guide's bubble steps aside for it */
+  .idle-hint { top: auto; bottom: .95rem; padding: .55rem .95rem .55rem .7rem; font-size: .9375rem; }
+  html.is-idle .guide-bubble { opacity: 0 !important; pointer-events: none; }
+  html.is-deep .guide-bubble { display: none; }
+  .gate-word { font-size: 10vw; }                        /* below the story it would sit on the text */
+  html:has(dialog[open]) :is(.rail, .sound-note) { opacity: 0; pointer-events: none; }
+  .caption .bridge-line, .org-badge small { display: none; }          /* the button below says where we go next */
+  .caption .facts li { grid-template-columns: 5.2rem 1fr; gap: .5rem; }
+  .stat small { font-size: .8125rem; }
+}
