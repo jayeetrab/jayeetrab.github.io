@@ -551,6 +551,21 @@ function place(el, pos, alpha, dy = -34) {
   el.style.opacity = vis ? alpha : 0;
   if (vis) el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * innerWidth}px, ${(-tmp.y * 0.5 + 0.5) * innerHeight + dy}px) translate(-50%, -100%)`;
 }
+const cards = [...document.querySelectorAll('.step .caption')];
+const heroCopy = [...document.querySelectorAll('.hero-copy, .scroll-hint')];
+// Which side each chapter's card sits on: -1 left (subject framed right), 1 right, 0 none.
+const sides = [0, ...[...document.querySelectorAll('.step')].map((el) => (el.classList.contains('step-right') ? 1 : -1)), 0];
+function frame(s) {
+  const W = innerWidth, H = innerHeight;
+  const i = Math.min(Math.floor(s), sides.length - 2), f = ease(clamp01(s - i));
+  const side = sides[i] + (sides[i + 1] - sides[i]) * f;
+  if (W < 760) {
+    const up = Math.abs(side) * 0.22 * H;          // phone: card at the bottom, subject higher up
+    camera.setViewOffset(W, H, 0, up, W, H);
+  } else {
+    camera.setViewOffset(W, H, side * 0.2 * W, 0, W, H);
+  }
+}
 function reveal(trail, p) {
   const tot = trail.geometry.index.count;
   trail.geometry.setDrawRange(0, Math.min(Math.floor(p * 160) * 36, tot));
@@ -576,6 +591,17 @@ function update(dt, time) {
   camTgt.lerp(wantTgt, reduce ? 1 : 1 - Math.exp(-dt * 4));
   camera.position.copy(camPos);
   camera.lookAt(camTgt);
+  frame(s);
+  const ha = 1 - span(s, 0.15, 0.6);
+  if (heroCopy[0]._a !== ha) heroCopy.forEach((el) => { el._a = ha; el.style.opacity = ha; el.style.visibility = ha > 0.01 ? 'visible' : 'hidden'; });
+  cards.forEach((el, k) => {
+    const d = s - (k + 1), a = clamp01((0.46 - Math.abs(d)) / 0.2);
+    if (el._a === a) return;
+    el._a = a;
+    el.style.opacity = a;
+    el.style.visibility = a > 0.01 ? 'visible' : 'hidden';
+    el.style.transform = reduce ? '' : `translateY(${(-d * 48).toFixed(1)}px)`;
+  });
 
   /* About me: the warm light travels from India to Bristol. */
   const L = parts.life;
@@ -691,17 +717,19 @@ if (worldOK) {
    ============================================================ */
 let lenis;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.075, anchors: true });
+  lenis = new Lenis({ lerp: 0.1, anchors: true });
   lenis.stop();
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
 
-let storyP = 0, deckP = 0;
-const sync = () => { state.target = storyP * STAGES + deckP; };
-ScrollTrigger.create({ trigger: '.story', start: 'top top', end: 'bottom bottom', onUpdate: (st) => { storyP = st.progress; sync(); } });
-ScrollTrigger.create({ trigger: '.deck', start: 'top bottom', end: 'top top', onUpdate: (st) => { deckP = st.progress; sync(); } });
+// One value drives the camera and the cards: each chapter is one spacer's height of scroll.
+const spacer = $('#about-1');
+const sync = () => { state.target = Math.min(Math.max(scrollY / spacer.offsetHeight, 0), STAGES + 1); };
+addEventListener('scroll', sync, { passive: true });
+addEventListener('resize', sync);
+sync();
 
 const route = $('.route');
 const routeLinks = [...route.querySelectorAll('a')];
@@ -718,9 +746,6 @@ gsap.ticker.add(() => {
 });
 
 if (!reduce) {
-  gsap.utils.toArray('.caption').forEach((el) => {
-    gsap.fromTo(el, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: el.parentElement, start: 'top 60%', toggleActions: 'play none none reverse' } });
-  });
   gsap.utils.toArray('.big, .lead, .row, .timeline li, .contact-title').forEach((el) => {
     gsap.from(el, { y: 40, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });

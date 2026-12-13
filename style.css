@@ -94,8 +94,19 @@ main, .top, .route, .labels { position: relative; z-index: 2; }
 /* ---------- Story ---------- */
 .panel { position: relative; min-height: 100vh; min-height: 100svh; padding: 7rem var(--pad) 3rem; display: flex; flex-direction: column; justify-content: flex-end; }
 .hero { justify-content: center; }
-.step-right .caption { margin-left: auto; margin-right: 14rem; }
-@media (max-width: 1100px) { .step-right .caption { margin-right: 0; } .route { display: none; } }
+/* Chapters are scroll spacers; their cards stay pinned and fade with the camera (script.js). */
+.panel, .panel.hero { min-height: 72vh; min-height: 72svh; }
+.panel.hero { min-height: 100vh; min-height: 100svh; margin-bottom: -28vh; margin-bottom: -28svh; }
+.js .step .caption {
+  position: fixed; z-index: 5; left: var(--pad); bottom: 3rem;
+  max-height: calc(100vh - 9rem); max-height: calc(100svh - 9rem); overflow: auto;
+  visibility: hidden; opacity: 0; will-change: opacity, transform;
+}
+.js .step-right .caption { left: auto; right: calc(var(--pad) + 14rem); }
+.no-webgl .step .caption { position: relative; left: auto; right: auto; bottom: auto; visibility: visible; opacity: 1; }
+.no-webgl .panel { min-height: 0; padding-top: 3rem; }
+@media (max-width: 1100px) { .js .step-right .caption { right: var(--pad); } .route { display: none; } }
+@media (max-width: 640px) { .tag-b1, .tag-b2, .tag-b3 { display: none; } .js .step .caption, .js .step-right .caption { left: .75rem; right: .75rem; bottom: .75rem; max-height: 62svh; } }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(7,10,18,.82) 0%, rgba(7,10,18,.55) 38%, rgba(7,10,18,0) 68%); }
 .caption, .hero-copy { position: relative; }
 .kicker { margin: 0 0 1.5rem; font: 400 .9375rem/1.5 var(--mono); color: var(--ink-2); text-shadow: 0 1px 12px rgba(0,0,0,.8); }
