@@ -8,7 +8,9 @@
 <meta name="theme-color" content="#070A12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
@@ -27,10 +29,12 @@
 </script>
 <canvas id="world" aria-hidden="true"></canvas>
 <div class="labels" aria-hidden="true">
-  <span class="tag tag-warm tag-me"><b>me</b><span class="tag-text">India</span></span>
+  <span class="tag tag-warm tag-me"><b>me</b><span class="tag-text">follow me</span></span>
   <span class="tag tag-warm tag-b1"><b>2018 – 22</b>VIT Bhopal</span>
   <span class="tag tag-warm tag-b2"><b>2022 – 25</b>TCS, Kolkata</span>
   <span class="tag tag-warm tag-b3"><b>2025 – now</b>Bristol, UK</span>
+  <span class="tag tag-land tag-howrah">Howrah Bridge</span>
+  <span class="tag tag-land tag-clifton">Clifton Suspension Bridge</span>
   <span class="tag tag-orb"><b>request</b><span class="tag-text">a planning question</span></span>
   <span class="tag tag-site"><b>proposal site</b>example</span>
   <span class="tag tag-lib"><b>12 documents</b>NPPF + 11 local plans</span>
@@ -50,7 +54,7 @@
 <header class="top">
   <a class="mark" href="#top"><b>Jayeetra Bhattacharjee</b><span>AI/ML engineer, Bristol</span></a>
   <nav aria-label="Sections">
-    <a href="#journey">Journey</a>
+    <a href="#about-1">Journey</a>
     <a href="#work">Work</a>
     <a href="#research">Research</a>
     <a href="#terminal">Terminal</a>
@@ -59,6 +63,13 @@
   </nav>
   <button class="sound-toggle" type="button" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-state">Sound off</span></button>
 </header>
+
+<div class="look" aria-label="Look around the scene">
+  <p class="look-hint">Drag to look around</p>
+  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+  <button type="button" data-zoom="reset" aria-label="Reset the view">Reset</button>
+</div>
 
 <nav class="route" aria-label="Journey steps">
   <p class="route-head">About me</p>
@@ -76,11 +87,12 @@
   <div class="story">
     <section class="panel hero" id="top">
       <div class="hero-copy">
-        <p class="kicker">AI/ML engineer · MSc Business Analytics, University of Bristol</p>
+        <p class="hello">Hi, I'm</p>
         <h1 class="name"><span>Jayeetra</span><span>Bhattacharjee</span></h1>
-        <p class="lede">I build AI systems people can trust. Three years shipping AI and software for global retailers, now researching trustworthy AI at the University of Bristol. Scroll for my story, then my research.</p>
+        <p class="lede">An AI/ML engineer who builds AI people can trust. Three years shipping AI and software for global retailers at TCS, now researching trustworthy AI at the University of Bristol.</p>
+        <p class="guide"><i aria-hidden="true"></i><span>See the warm light? That's me. Scroll, and I'll guide you through my story.</span></p>
       </div>
-      <p class="scroll-hint" id="journey"><span></span>Scroll to begin</p>
+      <p class="scroll-hint" id="journey"><span></span>Scroll, swipe or use the arrow keys</p>
     </section>
 
     <section class="panel step" id="about-1">
