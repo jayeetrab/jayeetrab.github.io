@@ -178,7 +178,7 @@ export async function rag(q) {
     const j = await res.json();
     if (!j.answer) throw new Error('no answer');
     const first = byId(j.sources?.[0]?.id);
-    return { known: true, text: j.answer, sources: j.sources ?? [], model: j.model, total: j.total, engine: 'rag', go: first?.go, next: (first?.next ?? []).map(byId).filter(Boolean), id: first?.id };
+    return { known: true, text: j.answer, sources: j.sources ?? [], retrieved: j.retrieved, model: j.model, total: j.total, engine: 'rag', go: first?.go, next: (first?.next ?? []).map(byId).filter(Boolean), id: first?.id };
   } catch {
     return { ...answer(q), engine: 'local' };
   }

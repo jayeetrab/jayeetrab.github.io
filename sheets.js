@@ -319,7 +319,8 @@ if (ragForm) {
     }));
     srcBox.hidden = !list.length;
     meta.replaceChildren();
-    meta.append(usedRag ? `Retrieved the ${r.sources.length} closest of ${r.total} facts from the ChromaDB index (BGE-small embeddings fused with keyword search). Written by ${r.model}, from those facts only.`
+    meta.append(usedRag ? `Retrieved the ${r.retrieved ?? r.sources.length} closest of ${r.total} facts from the ChromaDB index (BGE-small embeddings fused with keyword search). ` +
+        (r.sources.length ? `Written by ${r.model}, from those facts only.` : 'None of them covers this, so nothing is cited.')
       : r.engine === 'chat' ? '' : 'The AI service didn’t answer this time, so this is the closest fact from my CV, found by keyword search.');
     if (r.go) { meta.append(' '); meta.append(goButton(r)); }
   }

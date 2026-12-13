@@ -1,4 +1,4 @@
-// POST /api/ask  { q }  ->  { answer, sources, model, total }
+// POST /api/ask  { q }  ->  { answer, sources (only the facts the answer cites), retrieved, model, total }
 // RAG over my own facts. 1. Embed the question (BGE-small, the model rag/build.py stored the facts with in ChromaDB).
 // 2. Retrieve: cosine search over the Chroma export, fused with keyword (BM25) ranks so exact names still match.
 // 3. Generate: a Llama model on Workers AI answers only from the retrieved facts and cites each one.
@@ -57,7 +57,9 @@ export async function onRequestPost({ request, env }) {
         max_tokens: 260, temperature: 0.2,
       });
       const answer = String(out?.response ?? '').trim();
-      if (answer) return json({ answer, sources, model: model.replace('@cf/', ''), total: INDEX.chunks.length });
+      if (!answer) continue;
+      const cited = new Set([...answer.matchAll(/\[(\d+)\]/g)].map((m) => +m[1]));
+      return json({ answer, sources: sources.filter((s) => cited.has(s.n)), retrieved: top.length, model: model.replace('@cf/', ''), total: INDEX.chunks.length });
     } catch { /* try the next model */ }
   }
   return json({ error: 'generation failed' }, 503);
