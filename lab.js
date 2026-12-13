@@ -1,5 +1,6 @@
 import { TASKS, SUMMARY } from './data.js';
 import { sound } from './audio.js';
+import { answer } from './ask.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAT = {
@@ -115,59 +116,66 @@ const projects = () => [
   })),
   ...[...document.querySelectorAll('.row')].map((r) => ({
     title: r.querySelector('h3').textContent,
+    org: r.querySelector('.tags')?.textContent.trim() ?? '',
     text: r.querySelector('p').textContent.trim(),
     fig: r.querySelector('.fig').firstChild.textContent.trim() + ' ' + r.querySelector('.fig small').textContent,
   })),
 ];
 
-// ask: a tiny version of my dissertation pipeline. Retrieve passages from this page (BM25),
-// answer only with sentences taken from them, cite each one, then check every claim against its source.
-const STOP = new Set('a an and are as at be by did do does for from has have how i in is it its me my of on or so that the this to was what when where which who why with you your about tell'.split(' '));
-const ALIAS = { accurate: 'grounded hallucinate', accuracy: 'grounded hallucinate', result: 'result', tcs: 'tata consultancy', built: 'build', building: 'build', builds: 'build', uob: 'bristol', rag: 'retrieval' };
-// ponytail: crude suffix stemmer, swap for a real one if questions get subtle
-const stem = (w) => ALIAS[w] ?? (w.length > 5 ? w.replace(/(ing|ers|er|ed|es|s)$/, '') : w);
-const words = (t) => (t.toLowerCase().match(/[a-z0-9%£+.-]+/g) ?? []).map((w) => w.replace(/[.-]+$/, '')).filter((w) => w && !STOP.has(w)).flatMap((w) => stem(w).split(' '));
-function corpus() {
-  const docs = [];
-  const add = (src, text) => text.split(/(?<=[.!?])\s+/).forEach((sent) => sent.length > 25 && docs.push({ src, text: sent.trim() }));
-  projects().forEach((p) => add(p.title, `${p.text} Result: ${p.fig}.`));
-  document.querySelectorAll('.timeline li').forEach((li) => add(`${li.querySelector('h3').textContent}, ${li.querySelector('.org').textContent}`, li.querySelector('p')?.textContent ?? ''));
-  document.querySelectorAll('.story .caption').forEach((c) => add(c.querySelector('h2')?.textContent.replace(/\s+/g, ' ').trim() ?? 'Story', [...c.querySelectorAll('p:not([class]), p.stat')].map((p) => p.classList.contains('stat') ? `Result: ${p.querySelector('.stat-old').textContent} → ${p.querySelector('.stat-new').textContent} ${p.querySelector('small').textContent}.` : p.textContent.trim().replace(/\s+/g, ' ')).join(' ')));
-  return docs;
-}
-function retrieve(q, k = 3) {
-  const docs = corpus(), qs = [...new Set(words(q))], N = docs.length;
-  const toks = docs.map((d) => words(d.src + ' ' + d.text)), avg = toks.reduce((a, t) => a + t.length, 0) / N;
-  const df = Object.fromEntries(qs.map((w) => [w, toks.filter((t) => t.includes(w)).length]));
-  return docs.map((d, i) => {
-    let score = 0;
-    qs.forEach((w) => { const f = toks[i].filter((t) => t === w).length; if (f) score += Math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5)) * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * toks[i].length / avg)); });
-    return { ...d, score };
-  }).filter((d) => d.score > 0).sort((a, b) => b.score - a.score).filter((d, _, all) => d.score >= all[0].score * 0.45).slice(0, k);
-}
+// ask: the same fact base as the Ask panel, so both always agree.
 async function ask(q) {
   if (!q) { print('Usage: ask <question>, e.g. ask what did you build at TCS', 'err'); return; }
-  print(`retrieving from ${corpus().length} passages on this page…`, 'muted');
-  await sleep(350);
-  const hits = retrieve(q);
-  if (!hits.length) { print('I found nothing on this page that answers that, so I won\'t guess. Try "projects" or "contact".', 'err'); return; }
-  hits.forEach((h, i) => { const r = el('p', 'help-row'); r.append(el('span', 'k', `[${i + 1}] `), el('span', 'muted', h.src)); out.append(r); });
+  print('searching my CV and research notes…', 'muted');
   await sleep(300);
-  print('answer', 'title');
-  for (const [i, h] of hits.entries()) { print(`${h.text} [${i + 1}]`); await sleep(220); }
-  await sleep(250);
-  // Claim check: every answer sentence must appear in the source it cites.
-  const ok = hits.filter((h) => corpus().some((d) => d.src === h.src && d.text === h.text)).length;
-  print(`claim check: ${ok}/${hits.length} claims grounded in their cited source`, ok === hits.length ? 'ok' : 'err');
+  const r = answer(q);
+  for (const para of r.text.split('\n\n')) { print(para, r.known ? '' : 'err'); await sleep(160); }
+  if (r.src) print(`source: ${r.src}`, 'muted');
+  if (r.next?.length) print(`try: ${r.next.map((n) => n.label.toLowerCase()).join('  ·  ')}`, 'muted');
 }
 
 // Drive the 3D map from the terminal.
-const PLACES = { globe: 0, earth: 0, bhopal: 1, vit: 1, india: 1, kolkata: 2, howrah: 2, tcs: 2, bristol: 3, clifton: 3, uk: 3, research: 4, question: 4, retrieval: 5, model: 6, audit: 7 };
+const PLACES = { globe: 'top', earth: 'top', kolkata: 'about-1', tcs: 'about-1', bristol: 'about-2', clifton: 'about-2', uk: 'about-2', university: 'about-3', uni: 'about-3', wills: 'about-3', research: 'step-1', question: 'step-1', retrieval: 'step-2', model: 'step-3', audit: 'step-4' };
+for (let k = 1; k <= 8; k++) PLACES[`floor${k}`] = `floor-${k}`;
+const LANDMARKS = { howrah: { name: 'Howrah Bridge', kind: 'bridge', sub: 'Kolkata, India', ll: [88.346975, 22.58505] } };
+
+/* A real Python 3 in the browser (Pyodide, CPython compiled to WebAssembly), loaded on first use. */
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+let py = null, pyMode = false, pyMore = false;
+const promptEl = document.querySelector('.term-line .prompt');
+const shellPrompt = promptEl.innerHTML;
+function setPrompt() { if (pyMode) promptEl.textContent = pyMore ? '...' : '>>>'; else promptEl.innerHTML = shellPrompt; input.placeholder = pyMode ? 'Python code, exit() to leave' : 'type a command or a question…'; }
+async function startPython() {
+  if (!py) {
+    print('Loading Python 3 (Pyodide, about 10 MB the first time)…', 'muted');
+    try {
+      const { loadPyodide } = await import(`${PYODIDE}pyodide.mjs`);
+      const p = await loadPyodide({ indexURL: PYODIDE });
+      p.setStdout({ batched: (t) => print(t) });
+      p.setStderr({ batched: (t) => print(t, 'err') });
+      p.runPython(`import code, sys\n_console = code.InteractiveConsole({'__name__': '__console__'})`);
+      py = p;
+    } catch (err) { print(`Python could not load: ${err.message}. Check your connection and try again.`, 'err'); return; }
+  }
+  print(`Python ${py.runPython('import sys; sys.version.split()[0]')} (Pyodide) in your browser. numpy, pandas and more load on import. exit() to leave.`, 'ok');
+  pyMode = true; pyMore = false; setPrompt();
+}
+async function pyLine(line) {
+  const echo = el('p', 'echo'); echo.append(el('span', 'k', pyMore ? '... ' : '>>> '), line); out.append(echo);
+  if (!pyMore && /^\s*(exit|quit)\(\)\s*$/.test(line)) { pyMode = false; setPrompt(); print('Back to the shell.', 'muted'); return; }
+  try {
+    await py.loadPackagesFromImports(line, { messageCallback: (m) => print(m, 'muted') });
+    py.globals.set('_line', line);
+    pyMore = py.runPython('_console.push(_line)');
+  } catch (err) { print(String(err.message || err).trim().split('\n').slice(-1)[0], 'err'); pyMore = false; }
+  setPrompt(); out.scrollTop = out.scrollHeight;
+}
 
 const COMMANDS = {
   help: 'list commands',
   'ask <question>': 'answer from this site, with sources and a claim check',
-  'fly <place>': 'fly the map: globe, bhopal, kolkata, bristol, research',
+  python: 'start a real Python 3 session in your browser',
+  'fly <place>': 'fly the map: globe, tcs, floor1…floor8, howrah, bristol, university, research',
+  'find <place>': 'search any street or place and fly there',
   'view top': 'look straight down on the current place',
   explore: 'free-roam the 3D map',
   whoami: 'who I am',
@@ -183,14 +191,17 @@ const COMMANDS = {
   clear: 'clear the screen',
 };
 
+const COMMANDS_SET = new Set([...Object.keys(COMMANDS).map((k) => k.split(' ')[0]), 'sudo', 'view', 'python3', 'open', 'run', 'sound']);
 async function run(raw) {
   const cmd = raw.trim();
   const echo = el('p', 'echo');
   echo.append(el('span', 'p-user', 'visitor'), '@jayeetra ~ $ ', cmd);
   out.append(echo);
   if (!cmd) return;
-  const [name, ...args] = cmd.toLowerCase().split(/\s+/);
-  const rest = cmd.slice(name.length).trim();
+  let [name, ...args] = cmd.toLowerCase().split(/\s+/);
+  let rest = cmd.slice(name.length).trim();
+  // Plain English goes to ask: "what did you build at TCS?"
+  if (!COMMANDS_SET.has(name) && (cmd.endsWith('?') || cmd.split(/\s+/).length >= 3)) { rest = cmd; name = 'ask'; }
   sound.tick(1.2);
 
   switch (name) {
@@ -250,10 +261,25 @@ async function run(raw) {
     case 'ask':
       await ask(rest);
       break;
+    case 'python':
+    case 'python3':
+      await startPython();
+      break;
+    case 'find': {
+      if (!rest) { print('Usage: find <place>, e.g. find cabot circus', 'err'); break; }
+      if (!window.__find) { print('The 3D map is not available on this device.', 'err'); break; }
+      print(`Searching OpenStreetMap for "${rest}"…`, 'muted');
+      try {
+        const r = await window.__find(rest);
+        print(r ? `Flying to ${r.name}${r.sub ? `, ${r.sub}` : ''}. Press "Back to the story" to return.` : 'Nothing found. Try another spelling.', r ? 'ok' : 'err');
+      } catch { print('Search is unavailable right now.', 'err'); }
+      break;
+    }
     case 'fly': {
-      const n = PLACES[args[0]];
-      if (n === undefined) { print(`Usage: fly ${Object.keys(PLACES).slice(0, 9).join(' | ')}`, 'err'); break; }
+      const n = PLACES[args[0]], lm = LANDMARKS[args[0]];
       if (!window.__goToStage) { print('The 3D map is not available on this device.', 'err'); break; }
+      if (lm) { print(`Flying to ${lm.name}…`, 'ok'); await sleep(400); window.__explore(true); window.__world.goToPlace(lm); break; }
+      if (n === undefined) { print(`Usage: fly ${[...Object.keys(PLACES).slice(0, 8), 'howrah'].join(' | ')}, or find <any place>`, 'err'); break; }
       print(`Flying to ${args[0]}…`, 'ok');
       await sleep(500);
       window.__goToStage(n);
@@ -283,7 +309,7 @@ async function run(raw) {
       link('jayeetra.uk@gmail.com', 'mailto:jayeetra.uk@gmail.com?subject=Let%27s%20talk');
       break;
     default:
-      print(`command not found: ${name}. Type "help".`, 'err');
+      print(`command not found: ${name}. Type "help", or just ask a question.`, 'err');
   }
 }
 
@@ -313,17 +339,30 @@ form.addEventListener('submit', async (e) => {
   input.value = '';
   if (v.trim()) { history.push(v); hIdx = history.length; }
   busy = true;
-  await run(v);
-  busy = false;
+  try { await (pyMode ? pyLine(v) : run(v)); }
+  catch (err) { print(`Something went wrong: ${err.message}`, 'err'); }
+  finally { busy = false; }
 });
 
 input.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; }
   if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] ?? ''; }
-  if (e.key === 'Tab' && input.value) {
+  if (e.key === 'Tab' && pyMode) { e.preventDefault(); input.value += '    '; }
+  else if (e.key === 'Tab' && input.value) {
     const m = Object.keys(COMMANDS).map((k) => k.split(' ')[0]).find((k) => k.startsWith(input.value.toLowerCase()));
     if (m) { e.preventDefault(); input.value = m + ' '; }
   }
+});
+
+// Pasting several lines of Python runs them line by line, like a real REPL.
+input.addEventListener('paste', async (e) => {
+  const text = e.clipboardData?.getData('text') ?? '';
+  if (!pyMode || !text.includes('\n') || busy) return;
+  e.preventDefault();
+  busy = true;
+  for (const line of text.replace(/\r/g, '').split('\n')) await pyLine(line);
+  if (pyMore) await pyLine('');
+  busy = false;
 });
 
 // Backtick opens the terminal from anywhere.
@@ -338,7 +377,7 @@ document.querySelector('.term').addEventListener('click', (e) => { if (!e.target
 
 document.querySelectorAll('.suggest button').forEach((b) => b.addEventListener('click', async () => {
   if (busy) return;
-  busy = true; await run(b.dataset.cmd); busy = false;
+  busy = true; try { await run(b.dataset.cmd); } finally { busy = false; }
 }));
 
 // Greet once, when the terminal first scrolls into view.

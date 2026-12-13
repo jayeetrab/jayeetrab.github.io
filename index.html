@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jayeetra Bhattacharjee, AI/ML engineer</title>
 <meta name="description" content="Jayeetra Bhattacharjee builds AI systems that show their sources: grounded retrieval research at the University of Bristol and LLM systems for global retail clients at TCS.">
-<meta name="theme-color" content="#070A12">
+<meta name="theme-color" content="#06090F">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
@@ -20,9 +19,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
   "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
   "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js",
-  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs",
-  "@mapbox/vector-tile": "https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2.0.4/+esm",
-  "pbf": "https://cdn.jsdelivr.net/npm/pbf@4.0.1/+esm"
+  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs"
 } }
 </script>
 </head>
@@ -31,31 +28,40 @@
   document.documentElement.classList.add('js', 'is-loading');
   setTimeout(() => { if (!window.__ready) document.documentElement.classList.remove('is-loading'); }, 9000);
 </script>
-<div id="world" role="region" aria-label="3D map of my journey: Bhopal, Kolkata and Bristol"></div>
+<div id="world" role="region" aria-label="3D map of my journey: Kolkata and Bristol"></div>
 <div class="labels" aria-hidden="true">
-  <span class="me-orb"></span>
-  <span class="tag tag-warm tag-me"><b>me</b><span class="tag-text">follow me</span></span>
   <span class="tag tag-orb"><b>request</b><span class="tag-text">a planning question</span></span>
   <span class="tag tag-site"><b>proposal site</b>example</span>
   <span class="tag tag-lib"><b>12 documents</b>NPPF + 11 local plans</span>
   <span class="tag tag-model"><b>language model</b>gpt-4o-mini</span>
+  <span class="tag tag-floor"><b>Floor 1</b><span class="tag-text"></span></span>
 </div>
+<nav class="lift" aria-label="TCS tower floors"><p class="lift-head">Floor</p><ol><li><button type="button" data-floor="8" aria-label="Floor 8">8</button></li><li><button type="button" data-floor="7" aria-label="Floor 7">7</button></li><li><button type="button" data-floor="6" aria-label="Floor 6">6</button></li><li><button type="button" data-floor="5" aria-label="Floor 5">5</button></li><li><button type="button" data-floor="4" aria-label="Floor 4">4</button></li><li><button type="button" data-floor="3" aria-label="Floor 3">3</button></li><li><button type="button" data-floor="2" aria-label="Floor 2">2</button></li><li><button type="button" data-floor="1" aria-label="Floor 1">1</button></li></ol></nav>
 
 <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-  <p class="gate-name" id="gate-title">Jayeetra Bhattacharjee</p>
-  <p class="gate-status"><span class="gate-bar"><i></i></span><span class="gate-text">Loading the world map</span></p>
-  <div class="gate-actions" hidden>
-    <button class="btn btn-light" type="button" data-enter="sound">Enter with sound</button>
-    <button class="btn btn-line" type="button" data-enter="silent">Enter in silence</button>
+  <div class="gate-top">
+    <svg class="gate-logo" aria-hidden="true" viewBox="24.9 14.9 102.5 129.2"><path fill="currentColor" fill-rule="evenodd" d="M118.9 76.1L114.1 74.1L110.8 73.9L110.1 74.4L110.1 108.5L107.4 110.8L95.6 117.9L94.8 117.9L94.2 117.4L94.2 80.4L92.9 80.1L89.1 81.9L79.6 85.2L79.0 85.9L79.0 143.9L80.1 143.8L126.4 115.6L127.0 114.9L127.1 89.6L126.8 86.5L125.8 83.8L123.9 80.6L121.1 77.8ZM126.8 15.0L79.0 15.1L78.9 60.4L78.1 61.6L72.8 63.4L72.2 62.8L72.2 15.4L71.4 14.9L25.1 15.1L25.0 27.2L25.6 27.8L55.6 27.6L56.6 28.2L56.8 69.1L56.4 69.8L54.2 70.9L26.8 81.1L25.1 82.1L25.0 115.5L26.5 116.8L70.9 143.8L71.9 143.9L72.2 143.4L72.0 88.8L71.2 88.5L58.6 93.2L56.8 94.5L56.8 117.4L56.2 117.9L55.2 117.8L40.9 108.8L40.8 94.1L42.0 93.0L111.4 66.8L115.1 64.8L118.1 62.5L122.9 57.2L125.6 52.0L126.8 48.1L127.1 44.4L127.2 15.5ZM109.6 27.8L110.1 28.4L109.9 49.4L96.1 54.9L94.8 54.9L94.2 54.2L94.5 28.1L95.4 27.6Z"/></svg>
+    <p class="gate-where">Kolkata 22.57°N 88.43°E<br>Bristol 51.45°N 2.60°W</p>
   </div>
-  <p class="gate-note">Calm ambient music. Best with headphones; you can switch it off at any time.</p>
+  <div class="gate-mid">
+    <p class="gate-hi">Hi, I'm</p>
+    <p class="gate-name" id="gate-title"><span>Jayeetra</span> <span>Bhattacharjee</span></p>
+    <p class="gate-line">A journey from an office tower in Kolkata to a research lab in Bristol.</p>
+    <div class="gate-actions" hidden>
+      <button class="btn btn-light" type="button" data-enter="sound">Enter with sound</button>
+      <button class="btn btn-line" type="button" data-enter="silent">Enter in silence</button>
+    </div>
+    <p class="gate-note">Calm ambient music, best with headphones.</p>
+  </div>
+  <div class="gate-status"><span class="gate-pct">0%</span><span class="gate-bar"><i></i></span><span class="gate-text">Loading the world map</span></div>
 </div>
 
 <header class="top">
-  <a class="mark" href="#top"><b>Jayeetra Bhattacharjee</b><span>AI/ML engineer, Bristol</span></a>
+  <a class="mark" href="#top" aria-label="Jayeetra Bhattacharjee, back to the start"><svg class="logo" aria-hidden="true" viewBox="24.9 14.9 102.5 129.2"><path fill="currentColor" fill-rule="evenodd" d="M118.9 76.1L114.1 74.1L110.8 73.9L110.1 74.4L110.1 108.5L107.4 110.8L95.6 117.9L94.8 117.9L94.2 117.4L94.2 80.4L92.9 80.1L89.1 81.9L79.6 85.2L79.0 85.9L79.0 143.9L80.1 143.8L126.4 115.6L127.0 114.9L127.1 89.6L126.8 86.5L125.8 83.8L123.9 80.6L121.1 77.8ZM126.8 15.0L79.0 15.1L78.9 60.4L78.1 61.6L72.8 63.4L72.2 62.8L72.2 15.4L71.4 14.9L25.1 15.1L25.0 27.2L25.6 27.8L55.6 27.6L56.6 28.2L56.8 69.1L56.4 69.8L54.2 70.9L26.8 81.1L25.1 82.1L25.0 115.5L26.5 116.8L70.9 143.8L71.9 143.9L72.2 143.4L72.0 88.8L71.2 88.5L58.6 93.2L56.8 94.5L56.8 117.4L56.2 117.9L55.2 117.8L40.9 108.8L40.8 94.1L42.0 93.0L111.4 66.8L115.1 64.8L118.1 62.5L122.9 57.2L125.6 52.0L126.8 48.1L127.1 44.4L127.2 15.5ZM109.6 27.8L110.1 28.4L109.9 49.4L96.1 54.9L94.8 54.9L94.2 54.2L94.5 28.1L95.4 27.6Z"/></svg></a>
   <nav aria-label="Sections">
     <a href="#about-1">Journey</a>
     <a href="#work">Work</a>
+    <a href="#explore">Explore Bristol</a>
     <a href="#research">Research</a>
     <a href="#terminal">Terminal</a>
     <a href="#background">Background</a>
@@ -65,19 +71,50 @@
 </header>
 
 <div class="look" role="group" aria-label="Look around the map">
-  <p class="look-hint">Drag to look around · tap a pin</p>
+  <p class="look-hint">Drag to look around</p>
   <button type="button" data-view="in" aria-label="Zoom in">+</button>
   <button type="button" data-view="out" aria-label="Zoom out">−</button>
   <button type="button" data-view="top" aria-pressed="false">Top view</button>
   <button type="button" data-view="reset">Reset</button>
-  <button type="button" class="look-explore" data-view="explore" aria-pressed="false">Explore the map</button>
+  <button type="button" class="look-explore" data-view="explore" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="look-explore-t">Search Bristol in 3D</span><em>Try it</em></button>
+</div>
+
+<div class="finder" role="search" hidden>
+  <form class="finder-form" autocomplete="off">
+    <label for="finder-q" class="sr-only">Search the map</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="finder-q" type="search" placeholder="Search Bristol: a street, shop or landmark" spellcheck="false">
+  </form>
+  <ul class="finder-results" role="listbox" aria-label="Search results"></ul>
+  <div class="finder-opts" role="group" aria-label="Map layers">
+    <label><input type="checkbox" data-layer="satellite"> Satellite</label>
+    <label><input type="checkbox" data-layer="buildings" checked> 3D buildings</label>
+    <label><input type="checkbox" data-layer="labels" checked> Names</label>
+  </div>
+  <p class="finder-hint">Drag to move, right-drag or two fingers to tilt and turn, scroll to zoom. Tap a building, street or place to learn about it.</p>
+</div>
+
+<div class="place" data-place="tcs" aria-hidden="true">
+  <p class="place-kicker">Where my career started, 2022 – 25</p>
+  <p class="place-name"><span>Kolkata,</span><span>India</span></p>
+  <p class="place-meta">TCS Delta Park, Salt Lake Sector V</p>
+</div>
+<div class="place" data-place="clifton" aria-hidden="true">
+  <p class="place-kicker">Bristol, since 2025</p>
+  <p class="place-name"><span>Clifton</span><span>Suspension Bridge</span></p>
+  <p class="place-meta">Designed by Isambard Kingdom Brunel · opened 1864</p>
+</div>
+<div class="place" data-place="uni" aria-hidden="true">
+  <p class="place-kicker"><img src="assets/uob.png" alt="" width="40" height="40">University of Bristol</p>
+  <p class="place-name"><span>Wills</span><span>Memorial Building</span></p>
+  <p class="place-meta">The university’s Gothic landmark at the top of Park Street, completed 1925</p>
 </div>
 
 <nav class="route" aria-label="Journey steps">
   <p class="route-head">About me</p>
-  <a href="#about-1"><i></i><span>Where I started</span></a>
-  <a href="#about-2"><i></i><span>Building at scale</span></a>
-  <a href="#about-3"><i></i><span>Now, Bristol</span></a>
+  <a href="#about-1" data-to="floor-8"><i></i><span>Kolkata, TCS</span><em class="route-floor"></em></a>
+  <a href="#about-2"><i></i><span>Bristol</span></a>
+  <a href="#about-3"><i></i><span>University</span></a>
   <p class="route-head">My research</p>
   <a href="#step-1" data-step="1"><i></i><span>The question</span></a>
   <a href="#step-2" data-step="2"><i></i><span>Retrieval</span></a>
@@ -85,56 +122,141 @@
   <a href="#step-4" data-step="4"><i></i><span>The audit</span></a>
 </nav>
 
+<div class="guide-dock">
+  <button class="guide-orb" type="button" data-ask aria-label="Ask me anything about Jay"><span class="guide-face" aria-hidden="true">JB</span><span class="guide-orb-text">Ask me anything</span><i class="guide-live" aria-hidden="true"></i></button>
+  <button class="guide-bubble" type="button" hidden><small>Ask me</small><span class="guide-q"></span></button>
+</div>
+
+<dialog class="sheet" aria-label="Project details" data-lenis-prevent>
+  <button class="sheet-close" type="button" aria-label="Close">×</button>
+  <div class="sheet-body"></div>
+</dialog>
+
+<dialog class="ask" aria-labelledby="ask-title" data-lenis-prevent>
+  <header class="ask-head">
+    <p class="ask-title" id="ask-title"><span class="ask-dot" aria-hidden="true"></span>Ask me anything</p>
+    <button class="ask-close" type="button" aria-label="Close">×</button>
+  </header>
+  <div class="ask-log" aria-live="polite"></div>
+  <div class="ask-chips" aria-label="Suggested questions"></div>
+  <form class="ask-form" autocomplete="off">
+    <label class="sr-only" for="ask-q">Your question</label>
+    <input id="ask-q" type="text" placeholder="e.g. What did you build at TCS?" spellcheck="false" maxlength="200">
+    <button class="btn btn-light" type="submit">Ask</button>
+  </form>
+</dialog>
+
 <main>
   <div class="story">
-    <section class="panel hero" id="top">
+    <section class="panel hero" id="top" data-cue="Start in Kolkata">
+      <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="hello">Hi, I'm</p>
         <h1 class="name"><span>Jayeetra</span><span>Bhattacharjee</span></h1>
-        <p class="lede">An AI/ML engineer who builds AI people can trust. Three years shipping AI and software for global retailers at TCS, now researching trustworthy AI at the University of Bristol.</p>
-        <p class="guide"><i aria-hidden="true"></i><span>See the warm light over India? That's me, where my story starts. Scroll, and I'll guide you from Bhopal to Bristol.</span></p>
-      </div>
-      <p class="scroll-hint" id="journey"><span></span>Scroll, swipe or use the arrow keys</p>
-    </section>
-
-    <section class="panel step" id="about-1">
-      <div class="caption">
-        <p class="step-no">About me · 1 of 3</p>
-        <h2>Where I started</h2>
-        <p>My path began in India, with a degree in Electrical and Electronics Engineering at VIT Bhopal. In 2020 I spent a summer at Indian Oil Petronas, analysing financial data for cost-saving projects.</p>
-        <ul class="facts">
-          <li><span>2018 – 22</span>BTech Electrical and Electronics Engineering, VIT Bhopal</li>
-          <li><span>2020</span>Summer Trainee, Indian Oil Petronas, Haldia</li>
-        </ul>
+        <div class="hero-row"><div>
+          <p class="lede">An AI/ML engineer who builds AI people can trust. Three years shipping AI and software for global retailers at TCS, now researching trustworthy AI at the University of Bristol.</p>
+          <p class="guide"><span class="guide-av" aria-hidden="true">JB</span><span>I'll be your guide. We start at the TCS office in Kolkata where I worked, ride up the tower one project per floor, then fly to Bristol.</span></p>
+        </div></div>
       </div>
     </section>
 
-    <section class="panel step step-right" id="about-2">
+    <section class="panel step step-right" id="about-1" data-shot="tcs" data-cue="Ride up to floor 1">
       <div class="caption">
-        <p class="step-no">About me · 2 of 3</p>
+        <p class="step-no">About me, 1 of 3</p>
+        <p class="org-badge"><span class="tcs-logo" aria-hidden="true"></span><span>Tata Consultancy Services<small>Delta Park, Salt Lake Sector V, Kolkata</small></span></p>
         <h2>Building at scale</h2>
-        <p>At Tata Consultancy Services in Kolkata I spent three years shipping software for global retail, fashion and electronics clients: first the systems that move orders and payments, then the AI that checks and explains them.</p>
-        <ul class="facts">
-          <li><span>2022 – 23</span>Java Developer: microservices handling over 100K transactions a day and payment workflows worth over £2M a year</li>
-          <li><span>2024 – 25</span>AI/ML Engineer: an LLM ensemble on AWS SageMaker at 90–95% accuracy, and an audit engine preventing over £500K of revenue leakage a year</li>
-        </ul>
+        <p>For three years at TCS I shipped software for global retail, fashion and electronics clients: first the systems that move orders and payments, then the AI that checks and explains them.</p>
+        <p class="bridge-line">This is TCS Delta Park. Each floor of the tower is one project I shipped, so let’s ride up it.</p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-1" data-shot="floor-1" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 1 of 8<span>2022 – 23</span></p>
+        <h2>Java microservices</h2>
+        <p>My first role, as a Java developer: microservices handling over 100K transactions a day. I integrated Hybris, Juspay and OMS for over 1M orders a year and built secure payment workflows worth over £2M a year.</p>
+        <p class="stat"><span class="stat-new">100K+</span><small>transactions a day</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-2" data-shot="floor-2" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 2 of 8<span>2024</span></p>
+        <h2>POS automation and revenue protection</h2>
+        <p>Validates every discount applied at the till for a jewellery brand, replacing manual checks.</p>
+        <p class="stat"><span class="stat-new">60 → 90%</span><small>validation accuracy</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-3" data-shot="floor-3" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 3 of 8<span>2024</span></p>
+        <h2>AI-powered audit validation engine</h2>
+        <p>Python and LLMs flag retail transactions that break the client’s rules. Audit accuracy rose from 60% to 90%.</p>
+        <p class="stat"><span class="stat-new">£500K+</span><small>revenue leakage prevented a year</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-4" data-shot="floor-4" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 4 of 8<span>2024</span></p>
+        <h2>AI compliance reporting engine</h2>
+        <p>AI and rules check a fashion brand’s summarised audit reports against the original annexures, across more than 5,000 transactions a month.</p>
+        <p class="stat"><span class="stat-new">40 → 80%</span><small>reporting accuracy</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-5" data-shot="floor-5" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 5 of 8<span>2024</span></p>
+        <h2>Dynamic product listing pages</h2>
+        <p>Product pages generated around long-tail search keywords, with NLP clustering, semantic search and metadata optimisation.</p>
+        <p class="stat"><span class="stat-new">+35%</span><small>visibility, with conversions up 20%</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-6" data-shot="floor-6" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 6 of 8</p>
+        <h2>Text-to-SQL “Talk to Data”</h2>
+        <p>A FastAPI and LLM backend that turns plain-English questions into SQL, so non-technical teams can query their own databases.</p>
+        <p class="stat"><span class="stat-new">English → SQL</span><small>no queries to write</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-7" data-shot="floor-7" data-cue="Next floor">
+      <div class="caption">
+        <p class="step-no">Floor 7 of 8<span>2024 – 25</span></p>
+        <h2>LLM insight-mining engine</h2>
+        <p>Unsupervised learning surfaces hidden patterns in business data, and LLMs turn them into hypotheses with scripts to test each one.</p>
+        <p class="stat"><span class="stat-new">3 days → 6 h</span><small>analysis time</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right floor" id="floor-8" data-shot="floor-8" data-cue="Fly to Bristol">
+      <div class="caption">
+        <p class="step-no">Floor 8 of 8<span>2024 – 25</span></p>
+        <h2>LLM ensemble on AWS SageMaker</h2>
+        <p>GPT-4o, Gemini Pro and Claude answer every request, and LLM-Blender picks the strongest. I deployed the PairRM ranker on SageMaker for production.</p>
+        <p class="stat"><span class="stat-new">90–95%</span><small>output accuracy</small></p>
+      </div>
+    </section>
+    <section class="panel step step-right" id="about-2" data-shot="clifton" data-cue="Visit my university">
+      <div class="caption">
+        <p class="step-no">About me, 2 of 3</p>
+        <h2>Now, Bristol</h2>
+        <p>In 2025 I left Kolkata for Bristol, the city of Brunel’s Clifton Suspension Bridge, to study and research at the University of Bristol.</p>
+        <p class="try-search"><button type="button" data-search="Clifton Suspension Bridge">Search any street in Bristol</button><span>and the 3D map flies you there.</span></p>
       </div>
     </section>
 
-    <section class="panel step" id="about-3">
+    <section class="panel step step-right" id="about-3" data-shot="uni" data-cue="Let’s go to my research work">
       <div class="caption">
-        <p class="step-no">About me · 3 of 3</p>
-        <h2>Now, Bristol</h2>
-        <p>In 2025 I came to the UK for an MSc in Business Analytics at the University of Bristol, and I work part time as a research assistant on GIS and LLM projects for urban planning.</p>
+        <p class="step-no">About me, 3 of 3</p>
+        <p class="org-badge"><img class="uob-logo" src="assets/uob.png" alt="" width="40" height="40"><span>University of Bristol<small>Bristol, United Kingdom</small></span></p>
+        <h2>Studying and researching</h2>
+        <p>I’m here for an MSc in Business Analytics, and I work part time as a research assistant on GIS and LLM projects for urban planning.</p>
         <ul class="facts">
           <li><span>2025 – 26</span>MSc Business Analytics, University of Bristol</li>
           <li><span>2025 – now</span>Research Assistant, University of Bristol</li>
         </ul>
-        <p class="bridge-line">My dissertation asks whether AI answers about planning can be trusted. Keep scrolling to follow one question through the system I built.</p>
+        <p class="bridge-line">My dissertation asks whether AI answers about planning can be trusted. Let’s go and see it, in Queen Square.</p>
       </div>
     </section>
 
-    <section class="panel step" id="step-1">
+    <section class="panel step" id="step-1" data-shot="r1" data-cue="Next step">
       <div class="caption">
         <p class="step-no">My research · 1 of 4</p>
         <h2>The question</h2>
@@ -142,7 +264,7 @@
       </div>
     </section>
 
-    <section class="panel step step-right" id="step-2">
+    <section class="panel step step-right" id="step-2" data-shot="r2" data-cue="Next step">
       <div class="caption">
         <p class="step-no">My research · 2 of 4</p>
         <h2>Retrieval</h2>
@@ -150,7 +272,7 @@
       </div>
     </section>
 
-    <section class="panel step" id="step-3">
+    <section class="panel step" id="step-3" data-shot="r3" data-cue="Next step">
       <div class="caption">
         <p class="step-no">My research · 3 of 4</p>
         <h2>The model answers</h2>
@@ -159,7 +281,7 @@
       </div>
     </section>
 
-    <section class="panel step" id="step-4">
+    <section class="panel step" id="step-4" data-shot="r4" data-cue="See all my work">
       <div class="caption">
         <p class="step-no">My research · 4 of 4</p>
         <h2>Every claim is checked</h2>
@@ -250,21 +372,42 @@
       </details>
     </section>
 
+    <section class="block explore-cta" id="explore">
+      <p class="eyebrow">Try it yourself</p>
+      <h2 class="big">Fly anywhere in Bristol</h2>
+      <p class="lead">Type any street, shop or landmark. The 3D map flies you there, with the real buildings, and Google Maps, directions and Street View are one tap away.</p>
+      <form class="explore-form" autocomplete="off">
+        <label class="sr-only" for="explore-q">Search a place in Bristol</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="explore-q" type="search" placeholder="e.g. Cabot Circus" spellcheck="false">
+        <button class="btn btn-light" type="submit">Fly there</button>
+      </form>
+      <p class="explore-chips">
+        <button type="button" data-search="Majestic Hotel Broad Quay">Majestic Hotel</button>
+        <button type="button" data-search="Cabot Circus">Cabot Circus</button>
+        <button type="button" data-search="Clifton Suspension Bridge">Clifton Suspension Bridge</button>
+        <button type="button" data-search="Wills Memorial Building">Wills Memorial Building</button>
+        <button type="button" data-search="SS Great Britain">SS Great Britain</button>
+      </p>
+    </section>
+
     <section class="block" id="terminal">
       <p class="eyebrow">Talk to my work</p>
       <h2 class="big">Ask the terminal</h2>
-      <p class="lead">A working shell for this portfolio. Type <kbd>help</kbd>, run <kbd>run grounding</kbd> to replay my study on the real numbers, or tap a suggestion.</p>
+      <p class="lead">A working shell for this portfolio. Ask it anything about my work in plain English, start a real Python session with <kbd>python</kbd>, or run <kbd>run grounding</kbd> to replay my study on the real numbers.</p>
       <div class="term">
         <div class="term-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">visitor@jayeetra: ~</span><span class="live"><i></i>zsh</span></div>
         <div class="term-out" aria-live="polite"></div>
         <form class="term-line" autocomplete="off">
           <label for="term-input" class="prompt"><span class="p-user">visitor</span>@jayeetra<span class="p-path"> ~ </span>$</label>
-          <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" placeholder="type a command…">
+          <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" placeholder="type a command or a question…">
         </form>
       </div>
       <div class="suggest" role="group" aria-label="Suggested commands">
-        <button type="button" data-cmd="ask what did you build at TCS">ask what did you build at TCS</button>
-        <button type="button" data-cmd="fly kolkata">fly kolkata</button>
+        <button type="button" data-cmd="what did you build at TCS?">what did you build at TCS?</button>
+        <button type="button" data-cmd="python">python</button>
+        <button type="button" data-cmd="fly tcs">fly tcs</button>
+        <button type="button" data-cmd="find cabot circus">find cabot circus</button>
         <button type="button" data-cmd="whoami">whoami</button>
         <button type="button" data-cmd="projects">projects</button>
         <button type="button" data-cmd="run grounding">run grounding</button>
@@ -309,11 +452,12 @@
       <li><a href="https://www.instagram.com/jayhighlens/">Photography</a></li>
       <li><a href="assets/Jayeetra-Bhattacharjee-CV.pdf" download>Download CV</a></li>
     </ul>
-    <p class="foot">© 2026 Jayeetra Bhattacharjee · The city is generated in your browser.</p>
+    <p class="foot">© 2026 Jayeetra Bhattacharjee. Map data © OpenStreetMap contributors. TCS logo © Tata Consultancy Services.</p>
   </section>
 </main>
 
 <script type="module" src="script.js"></script>
 <script type="module" src="lab.js"></script>
+<script type="module" src="sheets.js"></script>
 </body>
 </html>
