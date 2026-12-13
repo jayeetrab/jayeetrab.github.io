@@ -1,6 +1,6 @@
 // Explainer popups for every project and research step, and the "Ask me anything" panel.
 // All content comes from my CVs and the dissertation repo.
-import { answer, starters, byId } from './ask.js';
+import { rag, starters, byId } from './ask.js';
 import { sound } from './audio.js';
 
 const TCS = 'Tata Consultancy Services, Kolkata';
@@ -182,40 +182,48 @@ let typing = 0;
 function setChips(list) {
   chips.replaceChildren(...list.map((f) => { const b = h('button', 'chip', f.label); b.type = 'button'; b.addEventListener('click', () => ask(f.label)); return b; }));
 }
-async function typeInto(el, text, id) {
-  if (reduce) { el.textContent = text; return; }
-  const words = text.split(/(\s+)/);
-  for (let i = 0; i < words.length; i++) {
-    if (id !== typing) { el.textContent = text; return; }
-    el.textContent += words[i];
-    if (i % 2 === 0) { log.scrollTop = log.scrollHeight; await new Promise((r) => setTimeout(r, 18)); }
+// Answers cite facts like [2]. Citations become small superscripts, built as nodes (never as HTML), as the text types in.
+async function typeRich(el, text, alive, scroller) {
+  for (const part of text.split(/(\[\d+\])/)) {
+    const m = /^\[(\d+)\]$/.exec(part);
+    if (m) { el.append(h('sup', 'cite', m[1])); continue; }
+    const node = document.createTextNode('');
+    el.append(node);
+    const words = part.split(/(\s+)/);
+    for (let i = 0; i < words.length; i++) {
+      if (reduce || !alive()) { node.data += words.slice(i).join(''); break; }
+      node.data += words[i];
+      if (i % 2 === 0) { if (scroller) scroller.scrollTop = scroller.scrollHeight; await new Promise((r) => setTimeout(r, 18)); }
+    }
   }
+}
+const sourceLine = (r) => (r.engine === 'rag' ? r.sources.map((x) => `[${x.n}] ${x.label}`).join('   ') : r.src ? `Source: ${r.src}` : '');
+function goButton(r, before) {
+  const b = h('button', 'msg-go', 'Show me'); b.type = 'button';
+  b.addEventListener('click', () => {
+    before?.();
+    if (!window.__goToStage?.(r.go)) document.getElementById(r.go)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+  return b;
 }
 async function ask(q) {
   q = q.trim();
   if (!q) return;
   const id = ++typing;
   log.append(h('p', 'msg msg-you', q));
-  const r = answer(q);
-  const msg = h('div', `msg msg-me${r.known ? '' : ' is-unknown'}`);
-  const think = h('p', 'msg-think', 'Checking my CV and research…');
+  const msg = h('div', 'msg msg-me');
+  const think = h('p', 'msg-think', 'Searching my CV and research');
   msg.append(think); log.append(msg); log.scrollTop = log.scrollHeight;
   sound.tick?.(1);
-  await new Promise((res) => setTimeout(res, reduce ? 0 : 420));
+  const r = await rag(q);
   think.remove();
-  for (const para of r.text.split('\n\n')) { const p = h('p'); msg.append(p); await typeInto(p, para, id); }
-  if (r.src || r.go) {
+  if (!r.known) msg.classList.add('is-unknown');
+  for (const para of r.text.split(/\n\n+/)) { const p = h('p'); msg.append(p); await typeRich(p, para, () => id === typing, log); }
+  const line = sourceLine(r);
+  if (line || r.go) {
     const foot = h('p', 'msg-foot');
-    if (r.src) foot.append(h('span', 'msg-src', `Source: ${r.src}`));
-    if (r.go) {
-      const b = h('button', 'msg-go', 'Show me'); b.type = 'button';
-      b.addEventListener('click', () => {
-        panel.close();
-        const target = document.getElementById(r.go);
-        if (!window.__goToStage?.(r.go)) target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-      });
-      foot.append(b);
-    }
+    if (line) foot.append(h('span', 'msg-src', line));
+    if (r.go) foot.append(goButton(r, () => panel.close()));
     msg.append(foot);
   }
   log.scrollTop = log.scrollHeight;
@@ -265,3 +273,56 @@ addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.target.closest('input, textarea, dialog')) return;
   e.preventDefault(); openAsk();
 });
+
+/* ---------- Want to know about Jay? The same RAG, as a section of the page ---------- */
+const ragForm = document.querySelector('.rag-form');
+if (ragForm) {
+  const out = document.querySelector('.rag-out'), ragQ = document.getElementById('rag-q');
+  const stepsEl = [...out.querySelectorAll('.rag-steps li')];
+  const ansEl = out.querySelector('.rag-answer'), srcBox = out.querySelector('.rag-sources'), srcList = srcBox.querySelector('ol'), meta = out.querySelector('.rag-meta');
+  let run = 0;
+  const mark = (k, state) => stepsEl.forEach((li) => { if (li.dataset.k === k) li.className = state; });
+  async function askHere(q) {
+    q = q.replace(/\s+/g, ' ').trim();
+    if (!q) return;
+    const id = ++run, alive = () => id === run;
+    out.hidden = false;
+    stepsEl.forEach((li) => { li.className = ''; });
+    ansEl.replaceChildren(h('p', 'rag-you', q));
+    srcBox.hidden = true; meta.textContent = '';
+    sound.tick?.(1);
+    // The request runs these steps in this order on the server; the chips follow along while it works.
+    mark('embed', 'is-run');
+    const timers = [setTimeout(() => { mark('embed', 'is-done'); mark('retrieve', 'is-run'); }, 450), setTimeout(() => { mark('retrieve', 'is-done'); mark('generate', 'is-run'); }, 1000)];
+    const r = await rag(q);
+    timers.forEach(clearTimeout);
+    if (!alive()) return;
+    const usedRag = r.engine === 'rag';
+    ['embed', 'retrieve', 'generate'].forEach((k) => mark(k, usedRag || k === 'retrieve' ? 'is-done' : 'is-skip'));
+    const p = h('p', r.known ? 'rag-text' : 'rag-text is-unknown');
+    ansEl.append(p);
+    for (const [i, para] of r.text.split(/\n\n+/).entries()) {
+      const el = i ? h('p', 'rag-text') : p;
+      if (i) ansEl.append(el);
+      await typeRich(el, para, alive);
+    }
+    if (!alive()) return;
+    mark('cite', r.sources?.length || r.src ? 'is-done' : 'is-skip');
+    const list = usedRag ? r.sources : r.id ? [{ n: 1, id: r.id, label: byId(r.id)?.label, src: r.src }] : [];
+    srcList.replaceChildren(...list.map((x) => {
+      const li = h('li');
+      li.append(h('b', 'rag-n', String(x.n)), h('span', 'rag-l', x.label));
+      const right = h('span', 'rag-s', x.src || '');
+      if (x.score != null) { const bar = h('i', 'rag-bar'); bar.style.setProperty('--s', Math.max(0, Math.min(1, (x.score - 0.3) / 0.6)).toFixed(2)); bar.title = `cosine similarity ${x.score}`; right.append(bar); }
+      li.append(right);
+      return li;
+    }));
+    srcBox.hidden = !list.length;
+    meta.replaceChildren();
+    meta.append(usedRag ? `Retrieved the ${r.sources.length} closest of ${r.total} facts from the ChromaDB index (BGE-small embeddings fused with keyword search). Written by ${r.model}, from those facts only.`
+      : r.engine === 'chat' ? '' : 'The AI service didn’t answer this time, so this is the closest fact from my CV, found by keyword search.');
+    if (r.go) { meta.append(' '); meta.append(goButton(r)); }
+  }
+  ragForm.addEventListener('submit', (e) => { e.preventDefault(); askHere(ragQ.value); });
+  document.querySelectorAll('.rag-chips [data-q]').forEach((b) => b.addEventListener('click', () => { ragQ.value = b.dataset.q; askHere(b.dataset.q); }));
+}

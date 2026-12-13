@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
@@ -38,37 +38,40 @@
 </div>
 <nav class="lift" aria-label="TCS tower floors"><p class="lift-head">Floor</p><ol><li><button type="button" data-floor="8" aria-label="Floor 8">8</button></li><li><button type="button" data-floor="7" aria-label="Floor 7">7</button></li><li><button type="button" data-floor="6" aria-label="Floor 6">6</button></li><li><button type="button" data-floor="5" aria-label="Floor 5">5</button></li><li><button type="button" data-floor="4" aria-label="Floor 4">4</button></li><li><button type="button" data-floor="3" aria-label="Floor 3">3</button></li><li><button type="button" data-floor="2" aria-label="Floor 2">2</button></li><li><button type="button" data-floor="1" aria-label="Floor 1">1</button></li></ol></nav>
 
-<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+<div class="gate" role="dialog" aria-modal="true" aria-label="Jayeetra Bhattacharjee, portfolio">
   <div class="gate-top">
     <svg class="gate-logo" aria-hidden="true" viewBox="24.9 14.9 102.5 129.2"><path fill="currentColor" fill-rule="evenodd" d="M118.9 76.1L114.1 74.1L110.8 73.9L110.1 74.4L110.1 108.5L107.4 110.8L95.6 117.9L94.8 117.9L94.2 117.4L94.2 80.4L92.9 80.1L89.1 81.9L79.6 85.2L79.0 85.9L79.0 143.9L80.1 143.8L126.4 115.6L127.0 114.9L127.1 89.6L126.8 86.5L125.8 83.8L123.9 80.6L121.1 77.8ZM126.8 15.0L79.0 15.1L78.9 60.4L78.1 61.6L72.8 63.4L72.2 62.8L72.2 15.4L71.4 14.9L25.1 15.1L25.0 27.2L25.6 27.8L55.6 27.6L56.6 28.2L56.8 69.1L56.4 69.8L54.2 70.9L26.8 81.1L25.1 82.1L25.0 115.5L26.5 116.8L70.9 143.8L71.9 143.9L72.2 143.4L72.0 88.8L71.2 88.5L58.6 93.2L56.8 94.5L56.8 117.4L56.2 117.9L55.2 117.8L40.9 108.8L40.8 94.1L42.0 93.0L111.4 66.8L115.1 64.8L118.1 62.5L122.9 57.2L125.6 52.0L126.8 48.1L127.1 44.4L127.2 15.5ZM109.6 27.8L110.1 28.4L109.9 49.4L96.1 54.9L94.8 54.9L94.2 54.2L94.5 28.1L95.4 27.6Z"/></svg>
     <p class="gate-where">Kolkata 22.57°N 88.43°E<br>Bristol 51.45°N 2.60°W</p>
   </div>
-  <div class="gate-mid">
-    <p class="gate-hi">Hi, I'm</p>
-    <p class="gate-name" id="gate-title"><span>Jayeetra</span> <span>Bhattacharjee</span></p>
-    <p class="gate-line">A journey from an office tower in Kolkata to a research lab in Bristol.</p>
-    <div class="gate-actions" hidden>
-      <button class="btn btn-light" type="button" data-enter="sound">Enter with sound</button>
-      <button class="btn btn-line" type="button" data-enter="silent">Enter in silence</button>
-    </div>
-    <p class="gate-note">Calm ambient music, best with headphones.</p>
-  </div>
-  <div class="gate-status"><span class="gate-pct">0%</span><span class="gate-bar"><i></i></span><span class="gate-text">Loading the world map</span></div>
+  <button class="gate-go" type="button" disabled aria-describedby="gate-status">
+    <span class="gate-word" aria-hidden="true"><span class="gw-ghost">Scroll to begin</span><span class="gw-fill">Scroll to begin</span></span>
+    <span class="sr-only">Scroll to begin</span>
+    <span class="gate-cue" aria-hidden="true"><i></i></span>
+  </button>
+  <p class="gate-status" id="gate-status"><span class="gate-text">Loading the world map</span><span class="gate-pct">0%</span></p>
 </div>
 
-<header class="top">
-  <a class="mark" href="#top" aria-label="Jayeetra Bhattacharjee, back to the start"><svg class="logo" aria-hidden="true" viewBox="24.9 14.9 102.5 129.2"><path fill="currentColor" fill-rule="evenodd" d="M118.9 76.1L114.1 74.1L110.8 73.9L110.1 74.4L110.1 108.5L107.4 110.8L95.6 117.9L94.8 117.9L94.2 117.4L94.2 80.4L92.9 80.1L89.1 81.9L79.6 85.2L79.0 85.9L79.0 143.9L80.1 143.8L126.4 115.6L127.0 114.9L127.1 89.6L126.8 86.5L125.8 83.8L123.9 80.6L121.1 77.8ZM126.8 15.0L79.0 15.1L78.9 60.4L78.1 61.6L72.8 63.4L72.2 62.8L72.2 15.4L71.4 14.9L25.1 15.1L25.0 27.2L25.6 27.8L55.6 27.6L56.6 28.2L56.8 69.1L56.4 69.8L54.2 70.9L26.8 81.1L25.1 82.1L25.0 115.5L26.5 116.8L70.9 143.8L71.9 143.9L72.2 143.4L72.0 88.8L71.2 88.5L58.6 93.2L56.8 94.5L56.8 117.4L56.2 117.9L55.2 117.8L40.9 108.8L40.8 94.1L42.0 93.0L111.4 66.8L115.1 64.8L118.1 62.5L122.9 57.2L125.6 52.0L126.8 48.1L127.1 44.4L127.2 15.5ZM109.6 27.8L110.1 28.4L109.9 49.4L96.1 54.9L94.8 54.9L94.2 54.2L94.5 28.1L95.4 27.6Z"/></svg></a>
-  <nav aria-label="Sections">
-    <a href="#about-1">Journey</a>
-    <a href="#work">Work</a>
-    <a href="#explore">Explore Bristol</a>
-    <a href="#research">Research</a>
-    <a href="#terminal">Terminal</a>
-    <a href="#background">Background</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <button class="sound-toggle" type="button" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-state">Sound off</span></button>
-</header>
+<nav class="rail" aria-label="Sections">
+  <a class="rail-logo" href="#top" aria-label="Jayeetra Bhattacharjee, back to the start"><svg class="logo" aria-hidden="true" viewBox="24.9 14.9 102.5 129.2"><path fill="currentColor" fill-rule="evenodd" d="M118.9 76.1L114.1 74.1L110.8 73.9L110.1 74.4L110.1 108.5L107.4 110.8L95.6 117.9L94.8 117.9L94.2 117.4L94.2 80.4L92.9 80.1L89.1 81.9L79.6 85.2L79.0 85.9L79.0 143.9L80.1 143.8L126.4 115.6L127.0 114.9L127.1 89.6L126.8 86.5L125.8 83.8L123.9 80.6L121.1 77.8ZM126.8 15.0L79.0 15.1L78.9 60.4L78.1 61.6L72.8 63.4L72.2 62.8L72.2 15.4L71.4 14.9L25.1 15.1L25.0 27.2L25.6 27.8L55.6 27.6L56.6 28.2L56.8 69.1L56.4 69.8L54.2 70.9L26.8 81.1L25.1 82.1L25.0 115.5L26.5 116.8L70.9 143.8L71.9 143.9L72.2 143.4L72.0 88.8L71.2 88.5L58.6 93.2L56.8 94.5L56.8 117.4L56.2 117.9L55.2 117.8L40.9 108.8L40.8 94.1L42.0 93.0L111.4 66.8L115.1 64.8L118.1 62.5L122.9 57.2L125.6 52.0L126.8 48.1L127.1 44.4L127.2 15.5ZM109.6 27.8L110.1 28.4L109.9 49.4L96.1 54.9L94.8 54.9L94.2 54.2L94.5 28.1L95.4 27.6Z"/></svg><span class="rail-t">Jayeetra</span></a>
+  <button class="sound-toggle rail-sound" type="button" aria-pressed="false"><svg class="vol" viewBox="0 0 24 24" aria-hidden="true"><path class="vol-spk" d="M3.5 9.4h3.4L11.4 5.6v12.8L6.9 14.6H3.5z"/><path class="vol-a vol-a1" d="M14.6 9.7a3.3 3.3 0 0 1 0 4.6"/><path class="vol-a vol-a2" d="M17.1 7.4a6.6 6.6 0 0 1 0 9.2"/><path class="vol-a vol-a3" d="M19.6 5.1a9.9 9.9 0 0 1 0 13.8"/><path class="vol-x" d="m15.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg><span class="rail-t sound-state">Sound off</span></button>
+  <ul class="rail-list">
+    <li><a href="#about-1"><span class="rail-t">Journey</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#work"><span class="rail-t">Work</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#explore"><span class="rail-t">Fly around Bristol</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#research"><span class="rail-t">Research</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#ask-jay"><span class="rail-t">Ask about Jay</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#background"><span class="rail-t">Background</span><i aria-hidden="true"></i></a></li>
+    <li><a href="#contact"><span class="rail-t">Contact</span><i aria-hidden="true"></i></a></li>
+  </ul>
+</nav>
+
+<div class="sound-note" aria-hidden="true" hidden>
+  <span class="sn-vol"><i></i></span>
+  <p class="sn-text"><span class="sn-1">Psst, it’s better with sound on</span><span class="sn-2">and headphones in. Your neighbours will thank you.</span></p>
+  <svg class="sn-arrow" viewBox="0 0 150 110" fill="none"><path class="sn-line" pathLength="1" d="M10 100 C 34 104, 88 98, 118 62 S 138 22, 140 10"/><path class="sn-head" pathLength="1" d="M128 20 L140 8 L146 25"/></svg>
+</div>
+
+<div class="idle-hint" aria-hidden="true"><span class="idle-mouse"><i></i></span><span class="idle-t">Scroll to continue</span></div>
 
 <div class="look" role="group" aria-label="Look around the map">
   <p class="look-hint">Drag to look around</p>
@@ -123,7 +126,7 @@
 </nav>
 
 <div class="guide-dock">
-  <button class="guide-orb" type="button" data-ask aria-label="Ask me anything about Jay"><span class="guide-face" aria-hidden="true">JB</span><span class="guide-orb-text">Ask me anything</span><i class="guide-live" aria-hidden="true"></i></button>
+  <button class="guide-orb" type="button" data-ask aria-label="Curious about Jay? Ask me anything"><span class="guide-face" aria-hidden="true">JB</span><span class="guide-orb-text">Curious about Jay?</span><i class="guide-live" aria-hidden="true"></i></button>
   <button class="guide-bubble" type="button" hidden><small>Ask me</small><span class="guide-q"></span></button>
 </div>
 
@@ -134,14 +137,14 @@
 
 <dialog class="ask" aria-labelledby="ask-title" data-lenis-prevent>
   <header class="ask-head">
-    <p class="ask-title" id="ask-title"><span class="ask-dot" aria-hidden="true"></span>Ask me anything</p>
+    <p class="ask-title" id="ask-title"><span class="ask-dot" aria-hidden="true"></span>Curious about Jay? Ask me.</p>
     <button class="ask-close" type="button" aria-label="Close">×</button>
   </header>
   <div class="ask-log" aria-live="polite"></div>
   <div class="ask-chips" aria-label="Suggested questions"></div>
   <form class="ask-form" autocomplete="off">
     <label class="sr-only" for="ask-q">Your question</label>
-    <input id="ask-q" type="text" placeholder="e.g. What did you build at TCS?" spellcheck="false" maxlength="200">
+    <input id="ask-q" type="text" placeholder="e.g. What did you build at TCS?" spellcheck="false" maxlength="300">
     <button class="btn btn-light" type="submit">Ask</button>
   </form>
 </dialog>
@@ -391,29 +394,30 @@
       </p>
     </section>
 
-    <section class="block" id="terminal">
-      <p class="eyebrow">Talk to my work</p>
-      <h2 class="big">Ask the terminal</h2>
-      <p class="lead">A working shell for this portfolio. Ask it anything about my work in plain English, start a real Python session with <kbd>python</kbd>, or run <kbd>run grounding</kbd> to replay my study on the real numbers.</p>
-      <div class="term">
-        <div class="term-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">visitor@jayeetra: ~</span><span class="live"><i></i>zsh</span></div>
-        <div class="term-out" aria-live="polite"></div>
-        <form class="term-line" autocomplete="off">
-          <label for="term-input" class="prompt"><span class="p-user">visitor</span>@jayeetra<span class="p-path"> ~ </span>$</label>
-          <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" placeholder="type a command or a question…">
-        </form>
-      </div>
-      <div class="suggest" role="group" aria-label="Suggested commands">
-        <button type="button" data-cmd="what did you build at TCS?">what did you build at TCS?</button>
-        <button type="button" data-cmd="python">python</button>
-        <button type="button" data-cmd="fly tcs">fly tcs</button>
-        <button type="button" data-cmd="find cabot circus">find cabot circus</button>
-        <button type="button" data-cmd="whoami">whoami</button>
-        <button type="button" data-cmd="projects">projects</button>
-        <button type="button" data-cmd="run grounding">run grounding</button>
-        <button type="button" data-cmd="experience">experience</button>
-        <button type="button" data-cmd="skills">skills</button>
-        <button type="button" data-cmd="contact">contact</button>
+    <section class="block explore-cta ask-cta" id="ask-jay">
+      <p class="eyebrow">Ask me anything</p>
+      <h2 class="big">Want to know about Jay?</h2>
+      <p class="lead">Ask about my work, research or background. A small RAG system searches a ChromaDB index of facts from my CV and dissertation, then a language model answers in my words and cites every fact it used.</p>
+      <form class="explore-form rag-form" autocomplete="off">
+        <label class="sr-only" for="rag-q">Your question about Jay</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.6 4.8 1.6-4.8 1.6L12 15.9l-1.7-4.6-4.8-1.6 4.8-1.6z" fill="currentColor"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg>
+        <input id="rag-q" type="text" maxlength="300" placeholder="e.g. What did you build at TCS?" spellcheck="false">
+        <button class="btn btn-light" type="submit">Ask</button>
+      </form>
+      <p class="explore-chips rag-chips">
+        <button type="button" data-q="What did you build at TCS?">What did you build at TCS?</button>
+        <button type="button" data-q="What is your dissertation about?">What is your dissertation about?</button>
+        <button type="button" data-q="Which tools do you use?">Which tools do you use?</button>
+        <button type="button" data-q="What did you study?">What did you study?</button>
+        <button type="button" data-q="Are you looking for a job?">Are you looking for a job?</button>
+      </p>
+      <div class="rag-out" hidden>
+        <ol class="rag-steps" aria-label="How this answer was made">
+          <li data-k="embed">Embed the question</li><li data-k="retrieve">Retrieve facts</li><li data-k="generate">Write the answer</li><li data-k="cite">Cite sources</li>
+        </ol>
+        <div class="rag-answer" aria-live="polite"></div>
+        <div class="rag-sources" hidden><p class="rag-h">Sources</p><ol></ol></div>
+        <p class="rag-meta"></p>
       </div>
     </section>
 
@@ -445,7 +449,15 @@
   <section class="contact" id="contact">
     <h2 class="contact-title">Let’s talk.</h2>
     <p class="contact-lede">Open to AI engineering and business analyst roles in the UK.</p>
-    <a class="email" href="mailto:jayeetra.uk@gmail.com">jayeetra.uk@gmail.com</a>
+    <div class="email-row">
+      <a class="email" href="mailto:jayeetra.uk@gmail.com">jayeetra.uk@gmail.com</a>
+      <button class="copy-email" type="button" data-copy="jayeetra.uk@gmail.com" aria-label="Copy email address">
+        <svg class="ce-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5A2 2 0 0 0 13.5 4.5h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+        <svg class="ce-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <span class="ce-tip" aria-hidden="true">Copied!</span>
+      </button>
+      <span class="sr-only" role="status" aria-live="polite"></span>
+    </div>
     <ul class="socials">
       <li><a href="https://www.linkedin.com/in/jayeetrabhattacharjee/">LinkedIn</a></li>
       <li><a href="https://github.com/jayeetrab">GitHub</a></li>

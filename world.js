@@ -1045,15 +1045,17 @@ const ATTRACT = [
   { center: LL.clifton, zoom: 15.8, pitch: 72, bearing: 110 },
   { center: [-2.5985, 51.4505], zoom: 15.3, pitch: 70, bearing: -90 },
 ];
-export async function attract(on) {
-  if (!map || !ready) return;
+// smooth: start by flying to the nearest stop (behind the page's lower sections) instead of cutting to the first.
+export async function attract(on, smooth = false) {
+  if (!map || !ready || on === attractOn) return;
   attractOn = on;
   const id = ++flightId;
   map.stop();
   if (!on) { applied = null; return; }
-  for (let i = 0; attractOn && id === flightId; i++) {
+  const c = map.getCenter(), near = ATTRACT.reduce((b, v, j) => (Math.hypot(v.center[0] - c.lng, v.center[1] - c.lat) < Math.hypot(ATTRACT[b].center[0] - c.lng, ATTRACT[b].center[1] - c.lat) ? j : b), 0);
+  for (let i = smooth ? near : 0, first = true; attractOn && id === flightId; i++, first = false) {
     const v = ATTRACT[i % ATTRACT.length];
-    if (i === 0 || reduce) map.jumpTo({ ...v, elevation: groundLL(v.center), padding: NOPAD });
+    if ((first && !smooth) || reduce) map.jumpTo({ ...v, elevation: groundLL(v.center), padding: NOPAD });
     else { map.flyTo({ ...v, padding: NOPAD, duration: 5200, curve: 1.42, essential: true }); await new Promise((r) => map.once('moveend', r)); }
     if (!attractOn || id !== flightId) return;
     if (!reduce) map.easeTo({ bearing: v.bearing + 45, duration: 10000, easing: (x) => x, essential: true });
@@ -1074,6 +1076,7 @@ export const zoomOffset = () => user.zT;
 export function explore(on) {
   if (!map) return;
   exploring = on;
+  if (on) attractOn = false;
   ['dragPan', 'scrollZoom', 'dragRotate', 'touchZoomRotate', 'touchPitch', 'keyboard', 'doubleClickZoom'].forEach((h) => map[h][on ? 'enable' : 'disable']());
   map.setCenterClampedToGround(on);     // free exploring follows the ground; the story sets its own heights
   setLabels();

@@ -12,11 +12,11 @@ scrollTo(0, 0);
 const $ = (q) => document.querySelector(q);
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const gateBar = $('.gate-bar i'), gateText = $('.gate-text'), gatePct = $('.gate-pct');
+const gate = $('.gate'), gateText = $('.gate-text'), gatePct = $('.gate-pct');
 let loadP = 0;
 const setLoad = (p, text) => {
   loadP = Math.max(loadP, p);
-  gateBar.style.transform = `scaleX(${loadP})`;
+  gate.style.setProperty('--p', loadP.toFixed(3));     // "Scroll to begin" fills as the world loads
   gatePct.textContent = `${Math.round(loadP * 100)}%`;
   if (text) gateText.textContent = text;
 };
@@ -161,9 +161,10 @@ addEventListener('resize', sync);
 sync();
 
 const entered = () => root.classList.contains('entered') && !document.querySelector('dialog[open]');     // a popup pauses the journey
-let animating = false, blocked = false, lastWheel = 0, safety;
+let animating = false, blocked = false, lastWheel = 0, safety, goingTo = -1;
 function goTo(y, stage) {
-  animating = true;
+  animating = true; goingTo = stage;
+  if (stage <= STAGES) setDeep(false);
   const dur = Math.max(1.4, W.flightTime(lastShown, stage));
   if (warmed) { W.show(stage); lastShown = stage; setTop(false); }
   clearTimeout(safety); safety = setTimeout(() => { animating = false; }, dur * 1000 + 400);
@@ -204,8 +205,14 @@ document.addEventListener('click', (e) => {
 });
 
 addEventListener('wheel', (e) => {
+  const now = performance.now(), gap = now - lastWheel;
+  if (!root.classList.contains('entered')) {
+    e.preventDefault(); lastWheel = now;
+    if (e.deltaY > 2 && ready) { blocked = true; enter(); }
+    return;
+  }
   if (!entered() || W.explorer()) return;
-  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+  lastWheel = now;
   if (gap > 200) blocked = false;
   const look = state.target < STAGES + 0.6 && warmed;
   if (e.ctrlKey) { if (look) { e.preventDefault(); W.zoomBy(-e.deltaY * 0.012, true); } return; }   // trackpad pinch
@@ -240,7 +247,7 @@ addEventListener('scroll', () => {
 /* ---------- Look around: drag to orbit, pinch or buttons to zoom, swipe to step on touch ---------- */
 const pointers = new Map();
 let gesture = null;
-const lookable = (t) => t instanceof Element && !t.closest('a, button, input, textarea, .caption, .top, .route, .look, .finder, .deck, .contact, .gate, .lift, .place, dialog, .guide-dock, .pin, .me-pin, .maplibregl-popup, .maplibregl-ctrl');
+const lookable = (t) => t instanceof Element && !t.closest('a, button, input, textarea, .caption, .rail, .sound-note, .idle-hint, .route, .look, .finder, .deck, .contact, .gate, .lift, .place, dialog, .guide-dock, .pin, .me-pin, .maplibregl-popup, .maplibregl-ctrl');
 addEventListener('pointerdown', (e) => {
   if (!entered() || !warmed || W.explorer() || state.target > STAGES + 0.6 || !lookable(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
@@ -394,32 +401,147 @@ function setSound(on) {
   toggle.setAttribute('aria-pressed', String(on));
   toggle.querySelector('.sound-state').textContent = on ? 'Sound on' : 'Sound off';
 }
-toggle.addEventListener('click', () => { sound.start(); setSound(!sound.on); });
+toggle.addEventListener('click', () => { sound.start(); setSound(!sound.on); if (sound.on) { sound.bloom?.(); hideNote('Ahh, much better.'); } });
 
-const actions = $('.gate-actions');
+/* The note on the landing page: a handwritten nudge to turn the sound on, with an arrow to the button. */
+const note = $('.sound-note');
+let noteState = 0;          // 0 not shown yet, 1 showing, 2 done
+function placeNote() {
+  const r = toggle.getBoundingClientRect();
+  if (innerWidth < 760) { note.style.top = `${r.bottom - 8}px`; note.style.right = `${innerWidth - r.left - r.width * 0.4}px`; }   // arrow tip under the speaker; the text keeps clear of the map search button
+  else { note.style.top = `${r.top + r.height / 2 - 6}px`; note.style.right = `${innerWidth - r.left + 4}px`; }
+}
+function showNote() {
+  if (noteState || sound.on || state.target > 0.5) return;
+  noteState = 1; placeNote(); note.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('is-on')));
+  toggle.classList.add('is-beckon');
+}
+function hideNote(thanks) {
+  if (noteState !== 1) return;
+  noteState = 2; toggle.classList.remove('is-beckon');
+  if (thanks) { note.querySelector('.sn-1').textContent = thanks; note.querySelector('.sn-2').textContent = ''; note.classList.add('is-thanks'); }
+  setTimeout(() => note.classList.remove('is-on'), thanks ? 1800 : 0);
+  setTimeout(() => { note.hidden = true; }, thanks ? 2500 : 700);
+}
+addEventListener('resize', () => { if (noteState === 1) placeNote(); });
+
+const go = $('.gate-go');
+let ready = false;
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 // A slow network never locks anyone out: after 45 s the loader stops visiting places and lets you in.
 const giveUp = new Promise((r) => setTimeout(r, 45000)).then(() => W.abortWarmup());
 Promise.all([fontsReady, Promise.race([worldStart, giveUp])]).then(() => setTimeout(() => {
   setLoad(1, 'Ready');
   if (warmed) W.attract(true);
-  actions.hidden = false;
-  gsap.from(actions.children, { y: 16, autoAlpha: 0, stagger: 0.08, duration: reduce ? 0 : 0.8, ease: 'power3.out' });
-  actions.querySelector('button').focus({ preventScroll: true });
+  ready = true;
+  root.classList.add('is-ready');
+  go.disabled = false;
+  go.focus({ preventScroll: true });
 }, reduce ? 0 : 300));
 
-document.querySelectorAll('[data-enter]').forEach((b) => b.addEventListener('click', () => {
-  const withSound = b.dataset.enter === 'sound';
-  if (withSound) { sound.start(); setSound(true); sound.bloom(); } else setSound(false);
+function enter() {
+  if (!ready || root.classList.contains('entered')) return;
+  setSound(false);
   root.classList.add('entered');
   if (warmed) { W.attract(false); W.show(Math.round(state.target), { instant: true }); lastShown = Math.round(state.target); }
+  gsap.to(go, { y: reduce ? 0 : -80, autoAlpha: 0, duration: reduce ? 0 : 0.9, ease: 'power3.in' });
   gsap.to('.gate', {
-    autoAlpha: 0, duration: reduce ? 0 : 1.4, ease: 'power2.inOut',
+    autoAlpha: 0, duration: reduce ? 0 : 1.3, delay: reduce ? 0 : 0.3, ease: 'power2.inOut',
     onComplete: () => { root.classList.remove('is-loading'); lenis?.start(); },
   });
   if (!reduce) {
-    gsap.from('.hello', { y: 24, autoAlpha: 0, duration: 1.2, ease: 'power3.out', delay: 0.25 });
-    gsap.from('.name span', { yPercent: 110, autoAlpha: 0, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.4 });
-    gsap.from('.lede, .guide, .hero-copy .cue, .scroll-hint', { y: 30, autoAlpha: 0, duration: 1.2, ease: 'power3.out', stagger: 0.12, delay: 0.85 });
+    gsap.from('.hello', { y: 24, autoAlpha: 0, duration: 1.2, ease: 'power3.out', delay: 0.55 });
+    gsap.from('.name span', { yPercent: 110, autoAlpha: 0, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.7 });
+    gsap.from('.lede, .guide, .hero-copy .cue, .scroll-hint', { y: 30, autoAlpha: 0, duration: 1.2, ease: 'power3.out', stagger: 0.12, delay: 1.1 });
   }
-}));
+  setTimeout(showNote, reduce ? 400 : 2400);
+  poke();
+}
+gate.addEventListener('click', enter);
+let touchY = null;
+gate.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+gate.addEventListener('touchmove', (e) => { if (touchY != null && touchY - e.touches[0].clientY > 24) { touchY = null; enter(); } }, { passive: true });
+addEventListener('keydown', (e) => {
+  if (root.classList.contains('entered') || !ready) return;
+  if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); enter(); }
+}, { capture: true });
+
+/* ============================================================
+   The rail: section links on the right edge, open on hover, focus or tap
+   ============================================================ */
+const rail = $('.rail');
+const touchUI = matchMedia('(hover: none)');
+rail.addEventListener('click', (e) => {
+  const a = e.target.closest('a'), small = innerWidth < 760;
+  if (small && e.target.closest('.rail-logo')) { e.preventDefault(); e.stopPropagation(); rail.classList.toggle('is-open'); hideNote(); return; }
+  if (a && touchUI.matches && !small && !rail.classList.contains('is-open')) { e.preventDefault(); e.stopPropagation(); rail.classList.add('is-open'); return; }
+  if (a) rail.classList.remove('is-open');
+}, true);
+addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.rail')) rail.classList.remove('is-open'); });
+const railLinks = [...rail.querySelectorAll('.rail-list a')].map((a) => ({ a, el: document.getElementById(a.hash.slice(1)) }));
+let railY = -1, railS = -1;
+function railActive() {
+  if (scrollY === railY && state.target === railS) return;
+  railY = scrollY; railS = state.target;
+  let cur = null;
+  if (state.target >= 0.5 && state.target < STAGES + 0.5) cur = railLinks[0];
+  else if (state.target >= STAGES + 0.5) railLinks.slice(1).forEach((l) => { if (l.el && l.el.getBoundingClientRect().top < innerHeight * 0.45) cur = l; });
+  railLinks.forEach((l) => l.a.classList.toggle('is-active', l === cur));
+}
+
+/* ============================================================
+   Below the story: the same blurred tour as the loader drifts behind the page
+   ============================================================ */
+let deep = false;
+function setDeep(on) {
+  if (on === deep) return;
+  deep = on;
+  root.classList.toggle('is-deep', on);
+  if (!warmed) return;
+  if (on) W.attract(true, true);
+  else { W.attract(false); if (!W.explorer()) { W.show(Math.round(state.target)); lastShown = Math.round(state.target); } }
+}
+
+/* ============================================================
+   Idle: no scrolling for a while in the story shows "Scroll to continue"
+   ============================================================ */
+const idleHint = $('.idle-hint');
+if (touchUI.matches) idleHint.querySelector('.idle-t').textContent = 'Swipe up to continue';
+let idleT;
+function poke() {
+  idleHint.classList.remove('is-on'); root.classList.remove('is-idle');
+  clearTimeout(idleT);
+  idleT = setTimeout(() => {
+    if (entered() && !W.explorer() && !animating && state.target < STAGES + 0.5) { idleHint.classList.add('is-on'); root.classList.add('is-idle'); }
+    else poke();
+  }, 6500);
+}
+['wheel', 'keydown', 'pointerdown', 'touchstart'].forEach((t) => addEventListener(t, () => { if (root.classList.contains('entered')) poke(); }, { passive: true, capture: true }));
+addEventListener('scroll', () => { if (root.classList.contains('entered')) poke(); }, { passive: true });
+
+gsap.ticker.add(() => {
+  railActive();
+  if (noteState === 1 && state.target > 0.5) hideNote();
+  setDeep(root.classList.contains('entered') && warmed && state.target > STAGES + 0.5 && !W.explorer() && !(animating && goingTo <= STAGES));
+});
+
+/* ============================================================
+   Copy my email, with a small celebration
+   ============================================================ */
+const copyBtn = $('.copy-email'), copyLive = copyBtn?.parentElement.querySelector('[role="status"]');
+let copyT;
+copyBtn?.addEventListener('click', async () => {
+  const text = copyBtn.dataset.copy;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+  }
+  copyBtn.classList.remove('is-copied'); void copyBtn.offsetWidth; copyBtn.classList.add('is-copied');
+  copyBtn.parentElement.querySelector('.email').classList.add('is-flash');
+  copyLive.textContent = 'Email address copied';
+  sound.tick?.(1.2);
+  clearTimeout(copyT);
+  copyT = setTimeout(() => { copyBtn.classList.remove('is-copied'); copyBtn.parentElement.querySelector('.email').classList.remove('is-flash'); copyLive.textContent = ''; }, 2200);
+});

@@ -1,0 +1,7 @@
+# Cloudflare Pages settings. The AI binding gives functions/api/ask.js (the "Ask about Jay" RAG endpoint) Workers AI on the free tier, with no API key.
+name = "jayeetrab-github-io"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-09-01"
+
+[ai]
+binding = "AI"

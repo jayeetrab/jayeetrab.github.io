@@ -1,6 +1,7 @@
-// Ask me anything: a small retrieval system over facts written from my CV and dissertation.
-// No language model, so it can't invent anything: when no fact matches, it says so.
-// ponytail: BM25 over hand-written question variants; add embeddings if paraphrases start missing.
+// Ask about Jay. The facts below are written from my CV and dissertation; they are the whole knowledge base.
+// Live: rag() asks /api/ask (functions/api/ask.js), which retrieves from the ChromaDB index built from these facts
+// (rag/build.py) and lets a language model answer only from what it retrieved, with citations.
+// Offline or if that fails: answer() below picks the best fact by BM25 keyword search, so it still can't invent anything.
 
 const EMAIL = 'jayeetra.uk@gmail.com';
 const F = [
@@ -98,8 +99,8 @@ const F = [
     q: 'github; code; repositories; repo; open source; source code; planningrag repo',
     a: "My GitHub is github.com/jayeetrab. PlanningRAG, the system from my dissertation, is public at github.com/jayeetrab/PlanningRag. My TCS work was for clients, so that code isn't public." },
   { id: 'site', label: 'How was this site built?', src: 'Site', go: 'top', next: ['research', 'skills'],
-    q: 'this website; this site; how was this built; portfolio; three js; map; how does this ask work; are you an ai; chatbot; how do you answer',
-    a: "The site is a real 3D map (MapLibre with OpenStreetMap buildings and real terrain) with my own three.js models for the TCS tower, the bridges and the Wills Memorial Building. This Ask box is a small retrieval system over facts written from my CV and dissertation. There's no language model behind it, so it can't make things up: if a fact isn't here, it tells you." },
+    q: 'this website; this site; how was this built; portfolio; three js; map; how does this ask work; are you an ai; chatbot; how do you answer; rag; chromadb; retrieval augmented generation; language model',
+    a: "The site is a real 3D map (MapLibre with OpenStreetMap buildings and real terrain) with my own three.js models for the TCS tower, the bridges and the Wills Memorial Building. This Ask box is a small RAG system: my facts, written from my CV and dissertation, are embedded with BGE-small and stored in ChromaDB. Your question is embedded the same way, the closest facts are retrieved, and a Llama model on Cloudflare Workers AI answers only from them, citing each one." },
 ];
 
 const SMALL = [
@@ -137,14 +138,20 @@ function score(q) {
   }).sort((a, b) => b.s - a.s);
 }
 
+export const FACTS = F;
 export const byId = (id) => F.find((f) => f.id === id);
+export const search = (q) => score(q).map(({ f, s }) => ({ id: f.id, s }));     // BM25 ranking, used by the server's hybrid search
+export function smallTalk(q) {
+  const small = SMALL.find((s) => s.re.test(q.trim()));
+  return small && { known: small.known ?? true, text: small.a, src: '', next: starters.slice(0, 3) };
+}
 export const starters = ['who', 'tcs', 'research', 'education', 'skills', 'hire'].map(byId);
 
 // Returns { known, text, src, go, next } in my own words, or an honest "I don't know".
 export function answer(q) {
   q = q.trim();
-  const small = SMALL.find((s) => s.re.test(q));
-  if (small) return { known: small.known ?? true, text: small.a, src: '', next: starters.slice(0, 3) };
+  const small = smallTalk(q);
+  if (small) return small;
   const [top, second] = score(q);
   if (!top || top.s < 1.6) {
     return { known: false, text: `That isn't something I've written down here, so I won't guess. Ask me directly at ${EMAIL} and I'll answer it myself.`, src: '', next: starters.slice(0, 3) };
@@ -158,6 +165,23 @@ export function answer(q) {
     next: (top.f.next ?? []).map(byId).filter(Boolean),
     id: top.f.id,
   };
+}
+
+// RAG: retrieval and generation on the server; this file's keyword search answers if the server can't.
+export async function rag(q) {
+  q = q.trim();
+  const small = smallTalk(q);
+  if (small) return { ...small, engine: 'chat' };
+  try {
+    const res = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
+    if (!res.ok) throw new Error(`ask failed (${res.status})`);
+    const j = await res.json();
+    if (!j.answer) throw new Error('no answer');
+    const first = byId(j.sources?.[0]?.id);
+    return { known: true, text: j.answer, sources: j.sources ?? [], model: j.model, total: j.total, engine: 'rag', go: first?.go, next: (first?.next ?? []).map(byId).filter(Boolean), id: first?.id };
+  } catch {
+    return { ...answer(q), engine: 'local' };
+  }
 }
 
 // node ask.js runs the self-check.
