@@ -85,7 +85,7 @@ const worldStart = W.start($('#world'), setLoad)
   .then(() => { warmed = true; W.show(Math.round(state.target), { instant: true }); lastShown = Math.round(state.target); })
   .catch((err) => { console.warn('3D map unavailable:', err); root.classList.add('no-webgl'); });
 
-let lastShown = 0;
+let lastShown = 0, jumpTo = null;     // jumpTo: the chapter a long jump is heading for (others stay hidden on the way)
 gsap.ticker.add((time, deltaMs) => {
   const dt = Math.min(deltaMs / 1000, 0.1);
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.2);
@@ -97,7 +97,7 @@ gsap.ticker.add((time, deltaMs) => {
   if (warmed && want !== lastShown && !animating && !W.explorer()) { W.show(want); lastShown = want; }
 
   cards.forEach((el, n) => {
-    const d = s - (n + 1), a = clamp01((0.46 - Math.abs(d)) / 0.2);
+    const d = s - (n + 1), a = jumpTo !== null && n + 1 !== jumpTo ? 0 : clamp01((0.46 - Math.abs(d)) / 0.2);   // a long jump skips the cards it passes
     if (el._a === a) return;
     el._a = a;
     el.style.opacity = a;
@@ -131,7 +131,7 @@ gsap.ticker.add((time, deltaMs) => {
   } else tags.floor.style.opacity = 0;
 
   /* Research labels, attached to the scene in Queen Square. */
-  if (out.labels) {
+  if (out.labels && jumpTo === null) {
     const orbText = r < 1.1 ? 'a planning question' : r < 2.1 ? 'searching 12 documents' : 'drafting the answer';
     if (tags.orbText.textContent !== orbText) tags.orbText.textContent = orbText;
     placeAt(tags.orb, W.toScreen('bristol', out.orb), out.orbA * span(r, 1.3, 1.6) * (1 - span(r, 2.85, 3.0)), -26);
@@ -164,11 +164,12 @@ const entered = () => root.classList.contains('entered') && !document.querySelec
 let animating = false, blocked = false, lastWheel = 0, safety, goingTo = -1;
 function goTo(y, stage) {
   animating = true; goingTo = stage;
+  jumpTo = Math.abs(stage - state.s) > 1.2 ? stage : null;
   if (stage <= STAGES) setDeep(false);
   const dur = Math.max(1.4, W.flightTime(lastShown, stage));
   if (warmed) { W.show(stage); lastShown = stage; setTop(false); }
-  clearTimeout(safety); safety = setTimeout(() => { animating = false; }, dur * 1000 + 400);
-  const done = () => { animating = false; };
+  clearTimeout(safety); safety = setTimeout(() => { animating = false; jumpTo = null; }, dur * 1000 + 400);
+  const done = () => { animating = false; jumpTo = null; };
   if (lenis) lenis.scrollTo(y, { duration: dur, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lock: true, force: true, onComplete: done });
   else { scrollTo(0, y); done(); }
 }
@@ -200,7 +201,9 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (W.explorer()) setExplore(false);
   animating = false;
-  if (lenis) lenis.scrollTo(el, { offset: -88, duration: 1.6, force: true });
+  jumpTo = lenis && state.s < STAGES + 0.5 ? STAGES + 1 : null;      // leaving the story: no chapter cards on the way down
+  clearTimeout(safety); safety = setTimeout(() => { jumpTo = null; }, 2000);
+  if (lenis) lenis.scrollTo(el, { offset: -88, duration: 1.6, force: true, onComplete: () => { jumpTo = null; } });
   else el.scrollIntoView();
 });
 

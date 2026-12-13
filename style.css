@@ -1028,3 +1028,5 @@ html.is-idle .look { opacity: 0; pointer-events: none; }
   .caption .facts li { grid-template-columns: 5.2rem 1fr; gap: .5rem; }
   .stat small { font-size: .8125rem; }
 }
+/* The rail open: icon-first rows (logo, sound) get their space on the left of the label */
+.rail:hover :is(.rail-logo, .rail-sound) .rail-t, .rail:has(:focus-visible) :is(.rail-logo, .rail-sound) .rail-t, .rail.is-open :is(.rail-logo, .rail-sound) .rail-t { margin: 0 .2rem 0 .85rem; }
