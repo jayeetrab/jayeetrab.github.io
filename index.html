@@ -1,21 +1,303 @@
-<!doctype html>
-<html lang="en" class="scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jayeetra Bhattacharjee, AI/ML engineer</title>
+<meta name="description" content="Jayeetra Bhattacharjee builds AI systems that show their sources: grounded retrieval research at the University of Bristol and LLM systems for global retail clients at TCS.">
+<meta name="theme-color" content="#070A12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+  "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js",
+  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs"
+} }
+</script>
+</head>
+<body>
+<script>
+  document.documentElement.classList.add('js', 'is-loading');
+  setTimeout(() => { if (!window.__ready) document.documentElement.classList.remove('is-loading'); }, 9000);
+</script>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="labels" aria-hidden="true">
+  <span class="tag tag-warm tag-me"><b>me</b><span class="tag-text">India</span></span>
+  <span class="tag tag-warm tag-b1"><b>2018 – 22</b>VIT Bhopal</span>
+  <span class="tag tag-warm tag-b2"><b>2022 – 25</b>TCS, Kolkata</span>
+  <span class="tag tag-warm tag-b3"><b>2025 – now</b>Bristol, UK</span>
+  <span class="tag tag-orb"><b>request</b><span class="tag-text">a planning question</span></span>
+  <span class="tag tag-site"><b>proposal site</b>example</span>
+  <span class="tag tag-lib"><b>12 documents</b>NPPF + 11 local plans</span>
+  <span class="tag tag-model"><b>language model</b>gpt-4o-mini</span>
+</div>
 
-    <!-- Font Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- index.html -->
-<title>Jayeetra Bhattacharjee | AI/ML Engineer</title>
+<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <p class="gate-name" id="gate-title">Jayeetra Bhattacharjee</p>
+  <p class="gate-status"><span class="gate-bar"><i></i></span><span class="gate-text">Building the city</span></p>
+  <div class="gate-actions" hidden>
+    <button class="btn btn-light" type="button" data-enter="sound">Enter with sound</button>
+    <button class="btn btn-line" type="button" data-enter="silent">Enter in silence</button>
+  </div>
+  <p class="gate-note">Calm ambient music. Best with headphones; you can switch it off at any time.</p>
+</div>
 
-  </head>
-  <body class = "bg-zinc-900 text-white" id="home">
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<header class="top">
+  <a class="mark" href="#top"><b>Jayeetra Bhattacharjee</b><span>AI/ML engineer, Bristol</span></a>
+  <nav aria-label="Sections">
+    <a href="#journey">Journey</a>
+    <a href="#work">Work</a>
+    <a href="#research">Research</a>
+    <a href="#terminal">Terminal</a>
+    <a href="#background">Background</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="sound-toggle" type="button" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-state">Sound off</span></button>
+</header>
+
+<nav class="route" aria-label="Journey steps">
+  <p class="route-head">About me</p>
+  <a href="#about-1"><i></i><span>Where I started</span></a>
+  <a href="#about-2"><i></i><span>Building at scale</span></a>
+  <a href="#about-3"><i></i><span>Now, Bristol</span></a>
+  <p class="route-head">My research</p>
+  <a href="#step-1" data-step="1"><i></i><span>The question</span></a>
+  <a href="#step-2" data-step="2"><i></i><span>Retrieval</span></a>
+  <a href="#step-3" data-step="3"><i></i><span>The model</span></a>
+  <a href="#step-4" data-step="4"><i></i><span>The audit</span></a>
+</nav>
+
+<main>
+  <div class="story">
+    <section class="panel hero" id="top">
+      <div class="hero-copy">
+        <p class="kicker">AI/ML engineer · MSc Business Analytics, University of Bristol</p>
+        <h1 class="name"><span>Jayeetra</span><span>Bhattacharjee</span></h1>
+        <p class="lede">I build AI systems people can trust. Three years shipping AI and software for global retailers, now researching trustworthy AI at the University of Bristol. Scroll for my story, then my research.</p>
+      </div>
+      <p class="scroll-hint" id="journey"><span></span>Scroll to begin</p>
+    </section>
+
+    <section class="panel step" id="about-1">
+      <div class="caption">
+        <p class="step-no">About me · 1 of 3</p>
+        <h2>Where I started</h2>
+        <p>My path began in India, with a degree in Electrical and Electronics Engineering at VIT Bhopal. In 2020 I spent a summer at Indian Oil Petronas, analysing financial data for cost-saving projects.</p>
+        <ul class="facts">
+          <li><span>2018 – 22</span>BTech Electrical and Electronics Engineering, VIT Bhopal</li>
+          <li><span>2020</span>Summer Trainee, Indian Oil Petronas, Haldia</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel step step-right" id="about-2">
+      <div class="caption">
+        <p class="step-no">About me · 2 of 3</p>
+        <h2>Building at scale</h2>
+        <p>At Tata Consultancy Services in Kolkata I spent three years shipping software for global retail, fashion and electronics clients: first the systems that move orders and payments, then the AI that checks and explains them.</p>
+        <ul class="facts">
+          <li><span>2022 – 23</span>Java Developer: microservices handling over 100K transactions a day and payment workflows worth over £2M a year</li>
+          <li><span>2024 – 25</span>AI/ML Engineer: an LLM ensemble on AWS SageMaker at 90–95% accuracy, and an audit engine preventing over £500K of revenue leakage a year</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel step" id="about-3">
+      <div class="caption">
+        <p class="step-no">About me · 3 of 3</p>
+        <h2>Now, Bristol</h2>
+        <p>In 2025 I came to the UK for an MSc in Business Analytics at the University of Bristol, and I work part time as a research assistant on GIS and LLM projects for urban planning.</p>
+        <ul class="facts">
+          <li><span>2025 – 26</span>MSc Business Analytics, University of Bristol</li>
+          <li><span>2025 – now</span>Research Assistant, University of Bristol</li>
+        </ul>
+        <p class="bridge-line">My dissertation asks whether AI answers about planning can be trusted. Keep scrolling to follow one question through the system I built.</p>
+      </div>
+    </section>
+
+    <section class="panel step" id="step-1">
+      <div class="caption">
+        <p class="step-no">My research · 1 of 4</p>
+        <h2>The question</h2>
+        <p>A planner asks whether a proposal on this site complies with local policy. That question is the light you are about to follow.</p>
+      </div>
+    </section>
+
+    <section class="panel step step-right" id="step-2">
+      <div class="caption">
+        <p class="step-no">My research · 2 of 4</p>
+        <h2>Retrieval</h2>
+        <p>Before it answers, the system searches the National Planning Policy Framework and eleven adopted local plans, indexed down to 1,052 policy codes, and pulls out the passages that matter.</p>
+      </div>
+    </section>
+
+    <section class="panel step" id="step-3">
+      <div class="caption">
+        <p class="step-no">My research · 3 of 4</p>
+        <h2>The model answers</h2>
+        <p>A language model drafts the answer from those passages and cites its policies. Every cited code is checked against the index: made-up codes fell from 5 to 0.</p>
+        <p class="stat"><span class="stat-old">76%</span><span class="stat-arrow" aria-hidden="true"></span><span class="stat-new">18%</span><small>of answers judged to hallucinate, without vs with retrieval, over 120 tasks</small></p>
+      </div>
+    </section>
+
+    <section class="panel step" id="step-4">
+      <div class="caption">
+        <p class="step-no">My research · 4 of 4</p>
+        <h2>Every claim is checked</h2>
+        <p>My auditor splits the answer into single claims and looks for each one in the sources. <span class="t-green">Green</span> found support. <span class="t-coral">Coral</span> did not, so a planner knows exactly what to check.</p>
+        <p class="stat"><span class="stat-old">36%</span><span class="stat-arrow" aria-hidden="true"></span><span class="stat-new">69%</span><small>average share of claims grounded in evidence, without vs with retrieval, over 30 tasks</small></p>
+        <p class="footnote">The scene shows 9 of 13 claims supported, matching the 69% average.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="deck">
+    <section class="block" id="work">
+      <div class="featured">
+        <p class="eyebrow">The system you just scrolled through</p>
+        <h2 class="big">PlanningRAG</h2>
+        <p class="lead">My MSc dissertation: does grounding a language model in real planning documents stop it making things up? The same model answers 120 UK planning tasks twice, once alone and once with retrieval, and an auditor checks every claim.</p>
+        <p class="tags">Python · FastAPI · ChromaDB · gpt-4o-mini · RAGAS · React</p>
+        <a class="link" href="https://github.com/jayeetrab/PlanningRag">See the code on GitHub</a>
+      </div>
+
+      <h2 class="big">Shipped systems</h2>
+      <ul class="work-list">
+        <li class="row">
+          <div><h3>LLM ensemble on AWS SageMaker</h3><p>GPT-4o, Gemini Pro and Claude answer every request, and LLM-Blender picks the strongest. I deployed the PairRM ranker on SageMaker for production.</p><p class="tags">TCS · 2024–25</p></div>
+          <p class="fig">90–95%<small>output accuracy</small></p>
+        </li>
+        <li class="row">
+          <div><h3>LLM insight-mining engine</h3><p>Unsupervised learning surfaces hidden patterns in business data, and LLMs turn them into hypotheses with scripts to test each one.</p><p class="tags">TCS · 2024–25</p></div>
+          <p class="fig">3 days → 6 h<small>analysis time</small></p>
+        </li>
+        <li class="row">
+          <div><h3>AI-powered audit validation engine</h3><p>Python and LLMs flag retail transactions that break the client’s rules. Audit accuracy rose from 60% to 90%.</p><p class="tags">TCS · retail client · 2024</p></div>
+          <p class="fig">£500K+<small>revenue leakage prevented a year</small></p>
+        </li>
+        <li class="row">
+          <div><h3>POS automation and revenue protection</h3><p>Validates every discount applied at the till for a jewellery brand, replacing manual checks.</p><p class="tags">TCS · 2024</p></div>
+          <p class="fig">60 → 90%<small>validation accuracy</small></p>
+        </li>
+        <li class="row">
+          <div><h3>AI compliance reporting engine</h3><p>AI and rules check a fashion brand’s summarised audit reports against the original annexures, across more than 5,000 transactions a month.</p><p class="tags">TCS · 2024</p></div>
+          <p class="fig">40 → 80%<small>reporting accuracy</small></p>
+        </li>
+        <li class="row">
+          <div><h3>Dynamic product listing pages</h3><p>Product pages generated around long-tail search keywords, with NLP clustering, semantic search and metadata optimisation.</p><p class="tags">TCS · 2024</p></div>
+          <p class="fig">+35%<small>visibility, with conversions up 20%</small></p>
+        </li>
+        <li class="row">
+          <div><h3>Text-to-SQL “Talk to Data”</h3><p>A FastAPI and LLM backend that turns plain-English questions into SQL, so non-technical teams can query their own databases.</p><p class="tags">TCS</p></div>
+          <p class="fig">English → SQL<small>no queries to write</small></p>
+        </li>
+        <li class="row">
+          <div><h3>Urban planning analytics and LLM support</h3><p>Research assistant to Dr Qixiu Cheng: preparing zoning, land-use and transport GIS layers, refining prompts and checking LLM planning insights against ground data.</p><p class="tags">University of Bristol · 2025–now</p></div>
+          <p class="fig">GIS × LLM<small>ongoing research</small></p>
+        </li>
+        <li class="row">
+          <div><h3>HyPACT 2.0 maritime analytics</h3><p>With Dr Jie Zhang: Random Forest, XGBoost and ensemble models for behavioural prediction, plus dashboards for decision support.</p><p class="tags">University of Bristol · 2025</p></div>
+          <p class="fig">XGBoost<small>behavioural prediction</small></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block lab" id="research">
+      <p class="eyebrow">Research lab · real data</p>
+      <h2 class="big">Grounding, task by task</h2>
+      <p class="lead">Each row is one real planning task from my dissertation. The auditor checked every claim in each answer against the source documents; the dots show the share it could back up. Filter by task type, hover a row, or open the table.</p>
+      <div class="lab-controls">
+        <div class="filters" role="group" aria-label="Filter by task type">
+          <button type="button" class="chip-btn" aria-pressed="true" data-cat="all">All 30</button>
+          <button type="button" class="chip-btn" aria-pressed="false" data-cat="policy_compliance">Policy compliance</button>
+          <button type="button" class="chip-btn" aria-pressed="false" data-cat="evidence_synthesis">Evidence synthesis</button>
+          <button type="button" class="chip-btn" aria-pressed="false" data-cat="site_appraisal">Site appraisal</button>
+          <button type="button" class="chip-btn" aria-pressed="false" data-cat="stakeholder_communication">Stakeholder communication</button>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-base" aria-hidden="true"></span>Plain model</li>
+          <li><span class="key key-rag" aria-hidden="true"></span>With retrieval</li>
+        </ul>
+      </div>
+      <div class="chart" role="img" aria-label="Dumbbell chart: share of grounded claims per task, plain model versus retrieval. Mean 36% versus 69%.">
+        <div class="axis" aria-hidden="true"><span style="left:0%">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div>
+        <div class="rows"></div>
+        <div class="tip" role="status" hidden></div>
+      </div>
+      <p class="lab-note">Mean share of grounded claims: <strong class="t-base">36%</strong> for the plain model, <strong class="t-rag">69%</strong> with retrieval. 80% of plain-model answers were mostly unsupported, against 10% with retrieval.</p>
+      <details class="table-view">
+        <summary>View as table</summary>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Task</th><th scope="col">Type</th><th scope="col">Plain model</th><th scope="col">With retrieval</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="block" id="terminal">
+      <p class="eyebrow">Talk to my work</p>
+      <h2 class="big">Ask the terminal</h2>
+      <p class="lead">A working shell for this portfolio. Type <kbd>help</kbd>, run <kbd>run grounding</kbd> to replay my study on the real numbers, or tap a suggestion.</p>
+      <div class="term">
+        <div class="term-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="file">visitor@jayeetra: ~</span><span class="live"><i></i>zsh</span></div>
+        <div class="term-out" aria-live="polite"></div>
+        <form class="term-line" autocomplete="off">
+          <label for="term-input" class="prompt"><span class="p-user">visitor</span>@jayeetra<span class="p-path"> ~ </span>$</label>
+          <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" placeholder="type a command…">
+        </form>
+      </div>
+      <div class="suggest" role="group" aria-label="Suggested commands">
+        <button type="button" data-cmd="whoami">whoami</button>
+        <button type="button" data-cmd="projects">projects</button>
+        <button type="button" data-cmd="run grounding">run grounding</button>
+        <button type="button" data-cmd="experience">experience</button>
+        <button type="button" data-cmd="skills">skills</button>
+        <button type="button" data-cmd="contact">contact</button>
+      </div>
+    </section>
+
+    <section class="block" id="background">
+      <h2 class="big">Background</h2>
+      <ol class="timeline">
+        <li><p class="when">2025 – now</p><div><h3>Research Assistant</h3><p class="org">University of Bristol, part time</p><p>GIS data and LLM evaluation for urban planning research with Dr Qixiu Cheng. Earlier, Random Forest and XGBoost models for maritime research with Dr Jie Zhang.</p></div></li>
+        <li><p class="when">2024 – 2025</p><div><h3>AI/ML Engineer</h3><p class="org">Tata Consultancy Services, Kolkata</p><p>LLM pipelines, audit engines and compliance systems for global retail, fashion and electronics clients. Decisions 25% faster, manual effort down 30%, and dashboards that raised adoption among non-technical users by 40%.</p></div></li>
+        <li><p class="when">2022 – 2023</p><div><h3>Java Developer</h3><p class="org">Tata Consultancy Services, Kolkata</p><p>Microservices handling over 100K transactions a day. Integrated Hybris, Juspay and OMS for over 1M orders a year and built secure payment workflows worth over £2M a year.</p></div></li>
+        <li><p class="when">2020</p><div><h3>Summer Trainee</h3><p class="org">Indian Oil Petronas, Haldia</p><p>Financial data analysis for cost-saving projects.</p></div></li>
+      </ol>
+      <div class="about">
+        <div>
+          <h3>Education</h3>
+          <p><strong>MSc Business Analytics</strong><br>University of Bristol, 2025–26</p>
+          <p><strong>BTech Electrical and Electronics Engineering</strong><br>VIT Bhopal, 2018–22</p>
+          <p class="muted">Speaks English, Hindi and Bengali.</p>
+        </div>
+        <div>
+          <h3>Toolkit</h3>
+          <ul class="chips">
+            <li>Python</li><li>LLMs</li><li>RAG</li><li>NLP</li><li>PyTorch</li><li>TensorFlow</li><li>scikit-learn</li><li>XGBoost</li><li>ChromaDB</li><li>FastAPI</li><li>AWS SageMaker</li><li>Docker</li><li>SQL</li><li>Java</li><li>Spring Boot</li><li>React</li><li>GIS</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="contact" id="contact">
+    <h2 class="contact-title">Let’s talk.</h2>
+    <p class="contact-lede">Open to AI engineering and business analyst roles in the UK.</p>
+    <a class="email" href="mailto:jayeetra.uk@gmail.com">jayeetra.uk@gmail.com</a>
+    <ul class="socials">
+      <li><a href="https://www.linkedin.com/in/jayeetrabhattacharjee/">LinkedIn</a></li>
+      <li><a href="https://github.com/jayeetrab">GitHub</a></li>
+      <li><a href="https://www.instagram.com/jayhighlens/">Photography</a></li>
+      <li><a href="assets/Jayeetra-Bhattacharjee-CV.pdf" download>Download CV</a></li>
+    </ul>
+    <p class="foot">© 2026 Jayeetra Bhattacharjee · The city is generated in your browser.</p>
+  </section>
+</main>
+
+<script type="module" src="script.js"></script>
+<script type="module" src="lab.js"></script>
+</body>
 </html>
